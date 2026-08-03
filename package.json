@@ -1,0 +1,24 @@
+{
+  "name": "archon-gaming",
+  "version": "1.0.0",
+  "description": "Multiplayer game server: chess, UNO, ludo and snakes & ladders with accounts, presence and direct chat",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "^13.3.0",
+    "@simplewebauthn/server": "^13.3.2",
+    "cookie": "^2.0.1",
+    "dotenv": "^17.4.2",
+    "express": "^4.22.2",
+    "nodemailer": "^9.0.3",
+    "pg": "^8.22.0",
+    "selfsigned": "^5.5.0",
+    "socket.io": "^4.8.3"
+  },
+  "license": "MIT"
+}

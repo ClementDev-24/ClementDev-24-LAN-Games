@@ -1,0 +1,75 @@
+/* Picture-in-Picture window, and the `?compact=1` popup fallback.
+   Both need the same thing: the board, big; everything else, small. */
+
+/* ------------------------------------------------ the floating PiP window */
+.pip-body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+.pip-wrap {
+  display: flex; flex-direction: column; gap: .4rem;
+  padding: .5rem;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* the board should take whatever room is left */
+.pip-wrap .board-wrap { flex: 0 0 auto; }
+.pip-wrap .board { border-width: 2px; }
+.pip-wrap .sq { font-size: min(11vw, 2.4rem); }
+
+.pip-wrap .player-strip { padding: .3rem .5rem; font-size: .8rem; gap: .4rem; }
+.pip-wrap .ps-edge { display: none; }             /* the colour is obvious from position */
+.pip-wrap .ps-captured { font-size: .8rem; }
+.pip-wrap .clock { font-size: 1.05rem; min-width: 4rem; padding: .05rem .4rem; }
+
+.pip-wrap .board-controls { gap: .25rem; }
+.pip-wrap .board-controls .btn { padding: .22rem .45rem; font-size: .75rem; }
+
+/* table games */
+.pip-wrap .seat-strip { gap: .3rem; }
+.pip-wrap .seat { padding: .25rem .45rem; font-size: .76rem; }
+.pip-wrap .stage { gap: .5rem; }
+.pip-wrap .ludo-board, .pip-wrap .snakes-board { max-width: 100%; }
+.pip-wrap .snake-cell { font-size: .45rem; }
+.pip-wrap .sc-hint { display: none; }             /* too small to read in here */
+.pip-wrap .uno-card { width: 44px; height: 64px; font-size: 1.1rem; border-width: 2px; }
+.pip-wrap .uno-hand { padding: .4rem; gap: .25rem; }
+.pip-wrap .turn-banner { font-size: .85rem; }
+.pip-wrap .die { font-size: 1.8rem; }
+.pip-wrap .voice-bar { padding: .3rem .45rem; }
+.pip-wrap .voice-roster { display: none; }
+
+/* --------------------------------------------- placeholder on the main page */
+.pip-placeholder {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: .6rem; padding: 2.5rem 1rem; text-align: center;
+  background: var(--panel); border: 2px dashed var(--line); border-radius: var(--radius);
+  color: var(--muted);
+}
+.pip-placeholder p { margin: 0; }
+
+/* ------------------------------------------------- compact popup fallback */
+body.compact .topbar,
+body.compact .side-column,
+body.compact #lobbyView,
+body.compact .table-head,
+body.compact .panel.moves-panel,
+body.compact .panel.info-panel { display: none !important; }
+
+body.compact .view { padding: .5rem; max-width: none; }
+body.compact .game-grid { grid-template-columns: 1fr; gap: .5rem; }
+body.compact .sq { font-size: min(12vw, 2.6rem); }
+body.compact .player-strip { padding: .3rem .5rem; font-size: .8rem; }
+body.compact .ps-edge { display: none; }
+body.compact .clock { font-size: 1.05rem; min-width: 4rem; }
+body.compact .board-controls .btn { padding: .22rem .45rem; font-size: .75rem; }
+body.compact #pipBtn { display: none; }           /* no PiP inside the PiP popup */
+
+/* Small screens get the same treatment as the floating window. */
+@media (max-width: 420px) {
+  .pip-wrap .sq { font-size: min(13vw, 2.2rem); }
+}

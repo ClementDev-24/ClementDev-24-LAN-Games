@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Archon Gaming</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9822;</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="brand">&#9812; Archon Gaming</h1>
+  <nav class="topnav">
+    <a href="/">Play</a>
+    <a href="/scoreboard.html">Scoreboard</a>
+    <a href="/admin.html" id="adminLink" class="hidden">Admin</a>
+    <a href="/settings.html" class="is-active">Settings</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="whoami" class="whoami"></span>
+    <button id="logoutBtn" class="btn btn-small">Sign out</button>
+  </div>
+</header>
+
+<main class="view settings-view">
+
+  <section class="panel">
+    <h2>Piece set</h2>
+    <p class="hint">Pick how the coins look on your board. This is yours alone — opponents keep their own choice.</p>
+    <div id="pieceThemes" class="theme-grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Board colours</h2>
+    <div id="boardThemes" class="theme-grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Board behaviour</h2>
+    <div class="toggle-list">
+      <label class="toggle"><input type="checkbox" id="optCoords"> <span>Show file and rank labels</span></label>
+      <label class="toggle"><input type="checkbox" id="optHints"> <span>Show legal-move dots when I pick up a piece</span></label>
+      <label class="toggle"><input type="checkbox" id="optAutoQueen"> <span>Always promote to a queen (skip the picker)</span></label>
+      <label class="toggle"><input type="checkbox" id="optSounds"> <span>Play a sound on each move</span></label>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Account</h2>
+    <dl class="account-grid">
+      <dt>Email</dt><dd id="accEmail">—</dd>
+      <dt>Display name</dt><dd id="accName">—</dd>
+      <dt>Rating</dt><dd id="accRating">—</dd>
+    </dl>
+
+    <h3 class="mt">Change password</h3>
+    <form id="passwordForm" class="password-form">
+      <label class="field">
+        <span>Current password</span>
+        <input id="pwCurrent" type="password" autocomplete="current-password" required>
+      </label>
+      <label class="field">
+        <span>New password</span>
+        <input id="pwNew" type="password" autocomplete="new-password" required placeholder="At least 8 characters">
+      </label>
+      <label class="field">
+        <span>Confirm new password</span>
+        <input id="pwConfirm" type="password" autocomplete="new-password" required>
+      </label>
+      <button type="submit" class="btn">Update password</button>
+      <p class="hint">Changing your password signs you out on every other device.</p>
+    </form>
+
+    <h3 class="mt">Passkeys</h3>
+    <p class="hint" id="passkeyNote">
+      Add a passkey to sign in with your fingerprint, face or device PIN instead of a password.
+    </p>
+    <div id="passkeyList" class="passkey-list"></div>
+    <button id="addPasskey" class="btn">&#128273; Add a passkey</button>
+  </section>
+
+  <p id="saveState" class="save-state"></p>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/vendor/simplewebauthn-browser.js"></script>
+<script src="themes.js"></script>
+<script src="settings.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="sounds.js"></script>
+<script src="voice.js"></script>
+<script src="dm-notify.js"></script>
+<script src="dm-panel.js"></script>
+</body>
+</html>

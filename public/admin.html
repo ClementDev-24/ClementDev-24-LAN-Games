@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · Archon Gaming</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="tables.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9822;</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="brand">&#9812; Archon Gaming</h1>
+  <nav class="topnav">
+    <a href="/">Play</a>
+    <a href="/scoreboard.html">Scoreboard</a>
+    <a href="/settings.html">Settings</a>
+    <a href="/admin.html" class="is-active">Admin</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="whoami" class="whoami"></span>
+    <button id="logoutBtn" class="btn btn-small">Sign out</button>
+  </div>
+</header>
+
+<main class="view settings-view">
+
+  <section class="panel">
+    <h2>Invite someone</h2>
+    <p class="hint" id="inviteHint">Send an invitation to a colleague's work address.</p>
+    <form id="inviteForm" class="invite-form">
+      <input id="inviteEmail" type="email" placeholder="colleague@platform3solutions.com"
+             autocomplete="off" required>
+      <button type="submit" class="btn btn-primary">Send invitation</button>
+    </form>
+    <p id="inviteResult" class="hint"></p>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Access requests</h2>
+      <span id="pendingCount" class="tag tag-wait">0 pending</span>
+    </div>
+    <div class="table-scroll">
+      <table class="score-table" id="requestTable">
+        <thead>
+          <tr><th>When</th><th>Name</th><th>Email</th><th>Note</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Outstanding invitations</h2>
+      <button id="refreshBtn" class="btn btn-small">Refresh</button>
+    </div>
+    <div class="table-scroll">
+      <table class="score-table" id="inviteTable">
+        <thead>
+          <tr><th>Email</th><th>Invited by</th><th>Sent</th><th>Expires</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Scoreboards</h2>
+      <span class="tag">one board per game</span>
+    </div>
+    <p class="hint">
+      Resetting a board starts its scores again from zero. Match history is kept —
+      the board simply counts only what is played from that moment on. Resetting
+      Chess also returns every rating to 1200.
+    </p>
+    <div class="table-scroll">
+      <table class="score-table" id="boardTable">
+        <thead>
+          <tr><th>Game</th><th>Players scoring</th><th>Games counted</th><th>Board runs since</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>People</h2>
+    <div class="table-scroll">
+      <table class="score-table" id="userTable">
+        <thead>
+          <tr><th>Name</th><th>Email</th><th>Rating</th><th>Joined</th><th>Last seen</th><th>Admin</th><th>Active</th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="admin.js"></script>
+<script src="sounds.js"></script>
+<script src="voice.js"></script>
+<script src="dm-notify.js"></script>
+<script src="dm-panel.js"></script>
+</body>
+</html>

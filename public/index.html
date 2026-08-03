@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archon Gaming</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="stylesheet" href="tables.css">
+<link rel="stylesheet" href="pip.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9822;</text></svg>">
+</head>
+<body>
+
+<header class="topbar">
+  <h1 class="brand">&#9812; Archon Gaming</h1>
+  <nav class="topnav">
+    <a href="/" class="is-active">Play</a>
+    <a href="/scoreboard.html">Scoreboard</a>
+    <a href="/admin.html" id="adminLink" class="hidden">Admin</a>
+    <a href="/settings.html">Settings</a>
+  </nav>
+  <div class="topbar-right">
+    <span id="whoami" class="whoami"></span>
+    <span id="connStatus" class="conn conn-off">connecting…</span>
+    <button id="logoutBtn" class="btn btn-small">Sign out</button>
+  </div>
+</header>
+
+<!-- ------------------------------------------------------------- LOBBY -->
+<main id="lobbyView" class="view lobby-grid">
+
+  <!-- create ------------------------------------------------------- -->
+  <section class="panel create-panel">
+    <h2>Start a game</h2>
+
+    <div class="game-picker" id="gamePicker">
+      <button type="button" class="game-tab is-active" data-game="chess">&#9814; Chess</button>
+      <button type="button" class="game-tab" data-game="uno">&#127183; UNO</button>
+      <button type="button" class="game-tab" data-game="ludo">&#127918; Ludo</button>
+      <button type="button" class="game-tab" data-game="snakes">&#128013; Snakes</button>
+    </div>
+
+    <!-- chess options -->
+    <form id="createForm" class="create-form" data-for="chess">
+      <label class="field">
+        <span>Game name</span>
+        <input id="gameName" maxlength="40" placeholder="Friday night blitz" autocomplete="off">
+      </label>
+
+      <fieldset class="field">
+        <legend>Time control</legend>
+        <div class="presets" id="presets">
+          <button type="button" class="preset" data-base="1" data-inc="0">1+0 Bullet</button>
+          <button type="button" class="preset" data-base="3" data-inc="2">3+2 Blitz</button>
+          <button type="button" class="preset is-active" data-base="5" data-inc="3">5+3 Blitz</button>
+          <button type="button" class="preset" data-base="10" data-inc="5">10+5 Rapid</button>
+          <button type="button" class="preset" data-base="30" data-inc="0">30+0 Classical</button>
+          <button type="button" class="preset" data-base="0" data-inc="0">No limit</button>
+        </div>
+        <div class="tc-inputs">
+          <label>
+            <span>Minutes per player</span>
+            <input id="baseMinutes" type="number" min="0" max="180" value="5">
+          </label>
+          <label>
+            <span>Increment (sec/move)</span>
+            <input id="incrementSeconds" type="number" min="0" max="60" value="3">
+          </label>
+        </div>
+        <p class="hint">Set 0 minutes for an untimed game.</p>
+      </fieldset>
+
+      <fieldset class="field">
+        <legend>Play as</legend>
+        <div class="colour-choice">
+          <label><input type="radio" name="colour" value="w" checked> <span>&#9812; White</span></label>
+          <label><input type="radio" name="colour" value="b"> <span>&#9818; Black</span></label>
+          <label><input type="radio" name="colour" value="r"> <span>&#10022; Random</span></label>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary btn-block">Create chess game</button>
+    </form>
+
+    <!-- table games (uno / ludo / snakes) -->
+    <form id="tableForm" class="create-form hidden" data-for="table">
+      <label class="field">
+        <span>Table name</span>
+        <input id="tableName" maxlength="40" placeholder="Lunch break game" autocomplete="off">
+      </label>
+      <p class="hint" id="tableRules"></p>
+      <button type="submit" class="btn btn-primary btn-block">Open table</button>
+    </form>
+
+    <div class="join-code">
+      <h3>Join by code</h3>
+      <form id="joinForm">
+        <input id="joinCode" maxlength="6" placeholder="ABC123" autocomplete="off">
+        <button type="submit" class="btn">Join</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- open games --------------------------------------------------- -->
+  <section class="panel games-panel">
+    <div class="panel-head">
+      <h2>Open games &amp; live boards</h2>
+      <button id="refreshBtn" class="btn btn-small">Refresh</button>
+    </div>
+    <div id="gamesList" class="games-list">
+      <p class="empty">No games yet. Create the first one.</p>
+    </div>
+  </section>
+
+  <!-- people + direct chat ----------------------------------------- -->
+  <section class="panel people-panel">
+    <div class="panel-head">
+      <h2>People</h2>
+      <span id="onlineCount" class="tag tag-live">0 online</span>
+    </div>
+
+    <div id="peopleList" class="people-list"></div>
+
+    <div id="dmBox" class="dm-box hidden">
+      <div class="dm-head">
+        <button id="dmBack" class="btn btn-small">&#8592;</button>
+        <span id="dmWith" class="dm-with"></span>
+        <span id="dmStatus" class="dm-status"></span>
+      </div>
+      <div id="dmLog" class="dm-log"></div>
+      <form id="dmForm" class="chat-form">
+        <input id="dmInput" maxlength="1000" placeholder="Message…" autocomplete="off">
+        <button type="submit" class="btn btn-small">Send</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- -------------------------------------------------------------- GAME -->
+<main id="gameView" class="view hidden">
+  <div class="game-grid">
+
+    <section class="board-column">
+      <div class="player-strip" id="stripTop"></div>
+
+      <div class="board-wrap">
+        <div id="board" class="board"></div>
+        <div id="promotion" class="promotion hidden"></div>
+        <div id="gameOver" class="game-over hidden"></div>
+      </div>
+
+      <div class="player-strip" id="stripBottom"></div>
+
+      <div id="voiceBar"></div>
+
+      <div class="board-controls">
+        <button id="flipBtn" class="btn btn-small">Flip board</button>
+        <button id="soundBtn" class="btn btn-small" title="Toggle sound effects">🔊</button>
+        <button id="pipBtn" class="btn btn-small" title="Play in a floating window">🗗 Pop out</button>
+        <button id="drawBtn" class="btn btn-small">Offer draw</button>
+        <button id="resignBtn" class="btn btn-small btn-danger">Resign</button>
+        <button id="rematchBtn" class="btn btn-small hidden">Rematch</button>
+        <button id="leaveBtn" class="btn btn-small">Back to lobby</button>
+      </div>
+    </section>
+
+    <section class="side-column">
+      <div class="panel info-panel">
+        <div class="info-head">
+          <h2 id="gameTitle">Game</h2>
+          <span id="gameCode" class="code" title="Click to copy the invite link"></span>
+        </div>
+        <p id="gameMeta" class="meta"></p>
+        <p id="gameStatus" class="status"></p>
+        <div id="spectatorLine" class="spectators"></div>
+      </div>
+
+      <div class="panel moves-panel">
+        <h3>Moves</h3>
+        <ol id="moveList" class="move-list"></ol>
+      </div>
+
+      <div class="panel chat-panel">
+        <h3>Chat</h3>
+        <div id="chatLog" class="chat-log"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" maxlength="400" placeholder="Say something…" autocomplete="off">
+          <button type="submit" class="btn btn-small">Send</button>
+        </form>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="chess-engine.js"></script>
+<script src="themes.js"></script>
+<script src="sounds.js"></script>
+<script src="voice.js"></script>
+<script src="pip.js"></script>
+<script src="app.js"></script>
+<script src="social.js"></script>
+<script src="dm-notify.js"></script>
+<script src="dm-panel.js"></script>
+</body>
+</html>

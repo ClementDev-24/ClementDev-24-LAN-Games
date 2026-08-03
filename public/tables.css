@@ -1,0 +1,208 @@
+/* Styling for the UNO / Ludo / Snakes tables and the home-page social panels. */
+
+/* ------------------------------------------------------------ home lobby */
+.lobby-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) minmax(300px, 1fr) minmax(260px, 320px);
+  gap: 1.1rem; align-items: start;
+}
+.game-picker { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: 1rem; }
+.game-tab {
+  flex: 1 1 auto; background: var(--panel-2); border: 1px solid var(--line);
+  color: var(--muted); border-radius: 8px; padding: .45rem .5rem;
+  cursor: pointer; font-size: .85rem; white-space: nowrap;
+}
+.game-tab:hover { color: var(--text); }
+.game-tab.is-active { background: rgba(111,158,248,.18); border-color: var(--accent); color: var(--text); font-weight: 600; }
+
+/* ------------------------------------------------------------- people */
+.people-panel { display: flex; flex-direction: column; }
+.people-list { display: flex; flex-direction: column; gap: .25rem; max-height: 60vh; overflow-y: auto; }
+.person {
+  display: flex; align-items: center; gap: .5rem; width: 100%;
+  background: transparent; border: 1px solid transparent; color: var(--text);
+  border-radius: 8px; padding: .4rem .5rem; cursor: pointer; text-align: left; font-size: .88rem;
+}
+.person:hover { background: var(--panel-2); border-color: var(--line); }
+.person-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.st-idle { background: var(--accent-2); }
+.st-playing { background: var(--sel); }
+.st-watching { background: var(--accent); }
+.st-offline { background: #4a5164; }
+.person-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.person:not(.is-online) .person-name { color: var(--muted); }
+.person-status { font-size: .74rem; color: var(--muted); white-space: nowrap; }
+.person-badge {
+  background: var(--accent); color: #0d1220; font-size: .7rem; font-weight: 700;
+  border-radius: 999px; padding: .05rem .4rem; min-width: 1.2rem; text-align: center;
+}
+
+/* ---------------------------------------------------------- direct chat */
+.dm-box { display: flex; flex-direction: column; gap: .5rem; }
+.dm-head { display: flex; align-items: center; gap: .5rem; }
+.dm-with { font-weight: 600; flex: 1; }
+.dm-status { font-size: .74rem; color: var(--muted); }
+.dm-status.st-idle { color: var(--accent-2); }
+.dm-status.st-playing { color: var(--sel); }
+.dm-status.st-watching { color: var(--accent); }
+.dm-log {
+  height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: .35rem;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 8px; padding: .55rem;
+}
+.dm-msg {
+  align-self: flex-start; max-width: 85%;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: .35rem .6rem; font-size: .87rem;
+}
+.dm-msg.mine { align-self: flex-end; background: rgba(111,158,248,.18); border-color: rgba(111,158,248,.4); }
+.dm-body { display: block; overflow-wrap: anywhere; }
+.dm-time { display: block; font-size: .68rem; color: var(--muted); text-align: right; }
+
+/* -------------------------------------------------------------- tables */
+.table-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .6rem; }
+.seat-strip { display: flex; flex-wrap: wrap; gap: .5rem; }
+.seat {
+  display: flex; align-items: center; gap: .45rem;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: .4rem .7rem; font-size: .87rem;
+}
+.seat.is-turn { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(111,158,248,.2); }
+.seat.is-me .seat-name { font-weight: 700; }
+.seat-extra { color: var(--muted); font-size: .78rem; }
+.seat-swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.stage { display: flex; flex-direction: column; align-items: center; gap: .9rem; }
+.waiting-note { color: var(--muted); text-align: center; padding: 1.4rem; }
+.turn-banner { color: var(--text); font-weight: 600; min-height: 1.4em; margin: 0; }
+.result-line { font-size: 1.1rem; font-weight: 700; color: var(--sel); }
+.die { font-size: 2.4rem; line-height: 1; }
+.event-log { max-height: 200px; overflow-y: auto; font-size: .84rem; display: flex; flex-direction: column; gap: .2rem; }
+.event-row { color: var(--muted); }
+.event-row:last-child { color: var(--text); }
+
+/* ----------------------------------------------------------------- UNO */
+.uno-table { display: flex; justify-content: center; width: 100%; }
+.uno-pile { display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+.uno-label { font-size: .78rem; color: var(--muted); }
+.uno-colour {
+  font-size: .8rem; padding: .15rem .7rem; border-radius: 999px;
+  text-transform: capitalize; font-weight: 600; color: #10131a;
+}
+.uno-card {
+  width: 66px; height: 96px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.7rem; font-weight: 800; color: #fff;
+  border: 3px solid rgba(255,255,255,.85);
+  box-shadow: 0 3px 8px rgba(0,0,0,.45);
+  flex-shrink: 0;
+}
+.uno-card .uc-value { text-shadow: 0 2px 3px rgba(0,0,0,.5); }
+.c-red    { background: #d8443c; }
+.c-yellow { background: #e3b21c; }
+.c-green  { background: #4c9a4c; }
+.c-blue   { background: #3f7cc4; }
+.c-wild   { background: linear-gradient(135deg,#d8443c 0 25%,#e3b21c 25% 50%,#4c9a4c 50% 75%,#3f7cc4 75%); }
+.uno-colour.c-red { background: #d8443c; color: #fff; }
+.uno-colour.c-yellow { background: #e3b21c; }
+.uno-colour.c-green { background: #4c9a4c; color: #fff; }
+.uno-colour.c-blue { background: #3f7cc4; color: #fff; }
+
+.uno-hand {
+  display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center;
+  padding: .8rem; background: var(--panel); border: 1px solid var(--line);
+  border-radius: 12px; width: 100%;
+}
+button.uno-card { cursor: pointer; transition: transform .12s; }
+button.uno-card.playable:hover { transform: translateY(-8px); }
+button.uno-card.dim { opacity: .42; cursor: not-allowed; }
+button.uno-card.playable { outline: 2px solid var(--accent-2); }
+.colour-swatch {
+  border: 0; border-radius: 8px; padding: .7rem 1.1rem; cursor: pointer;
+  color: #fff; font-weight: 700; text-transform: capitalize;
+}
+
+/* ---------------------------------------------------------------- LUDO */
+.ludo-board {
+  display: grid; grid-template-columns: repeat(14, 1fr); grid-template-rows: repeat(14, 1fr);
+  width: 100%; max-width: 520px; aspect-ratio: 1/1;
+  background: var(--panel); border: 2px solid var(--line); border-radius: 10px; padding: 4px;
+}
+.ludo-cell {
+  border: 1px solid rgba(255,255,255,.08); border-radius: 3px;
+  background: var(--panel-2);
+  display: flex; align-items: center; justify-content: center; gap: 1px;
+  min-width: 0; min-height: 0; flex-wrap: wrap;
+}
+.ludo-cell.safe { background: #3a4460; box-shadow: inset 0 0 0 1px var(--sel); }
+.ludo-token { width: 60%; max-width: 12px; aspect-ratio: 1/1; border-radius: 50%; border: 1px solid rgba(0,0,0,.5); }
+.ludo-panels { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .5rem; width: 100%; }
+.ludo-panel { border: 2px solid var(--line); border-radius: 10px; padding: .5rem; background: var(--panel); }
+.ludo-panel.is-turn { box-shadow: 0 0 0 2px rgba(111,158,248,.25); }
+.lp-title { font-size: .85rem; font-weight: 600; margin-bottom: .35rem; }
+.lp-tokens { display: flex; gap: .3rem; flex-wrap: wrap; }
+.lp-token {
+  border: 1px solid rgba(0,0,0,.5); border-radius: 6px; padding: .25rem .4rem;
+  font-size: .72rem; font-weight: 700; color: #10131a; cursor: default; opacity: .55;
+}
+.lp-token.movable { opacity: 1; cursor: pointer; outline: 2px solid var(--accent-2); }
+.lp-token.movable:hover { transform: translateY(-2px); }
+
+/* ------------------------------------------------------ SNAKES & LADDERS */
+.snakes-board {
+  display: grid; grid-template-columns: repeat(10, 1fr);
+  width: 100%; max-width: 560px; aspect-ratio: 1/1;
+  border: 2px solid var(--line); border-radius: 10px; overflow: hidden;
+}
+.snake-cell {
+  position: relative; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  border: 1px solid rgba(0,0,0,.25); font-size: .6rem;
+  background: var(--panel-2); min-width: 0; min-height: 0;
+}
+.snake-cell:nth-child(odd) { background: #262b36; }
+.snake-cell.ladder-foot { background: rgba(74,222,128,.22); }
+.snake-cell.snake-head { background: rgba(248,113,113,.22); }
+.sc-num { color: var(--muted); font-size: .58rem; }
+.sc-hint { font-size: .55rem; color: var(--text); opacity: .75; }
+.snake-token {
+  width: 11px; height: 11px; border-radius: 50%;
+  border: 1px solid rgba(0,0,0,.6); margin: 1px;
+}
+.snakes-start { color: var(--muted); font-size: .82rem; }
+
+@media (max-width: 1100px) {
+  .lobby-grid { grid-template-columns: 1fr; }
+}
+
+/* ------------------------------------------------------------ voice chat */
+.voice-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .5rem;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: .5rem .7rem;
+}
+.voice-status { font-size: .8rem; color: var(--muted); }
+.voice-status.voice-warn { color: var(--sel); }
+.voice-roster { display: flex; flex-wrap: wrap; gap: .35rem; margin-left: auto; }
+.voice-chip {
+  display: flex; align-items: center; gap: .35rem;
+  background: var(--panel-2); border: 1px solid var(--line);
+  border-radius: 999px; padding: .18rem .6rem; font-size: .8rem;
+}
+.voice-chip .voice-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent-2); transition: transform .12s, box-shadow .12s;
+}
+.voice-chip.is-speaking { border-color: var(--accent-2); }
+.voice-chip.is-speaking .voice-dot {
+  transform: scale(1.5);
+  box-shadow: 0 0 8px var(--accent-2);
+}
+.voice-chip.is-muted { opacity: .6; }
+.voice-chip.is-muted .voice-dot { background: var(--danger); }
+
+.table-head-actions { display: flex; align-items: center; gap: .5rem; flex-shrink: 0; }
+
+/* ------------------------------------------------------------ admin page */
+.invite-form { display: flex; gap: .5rem; flex-wrap: wrap; }
+.invite-form input { flex: 1 1 260px; }
+.score-table input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); }

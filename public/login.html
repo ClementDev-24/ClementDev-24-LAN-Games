@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · Archon Gaming</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="themes.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9822;</text></svg>">
+</head>
+<body class="auth-body">
+
+<div class="auth-card">
+  <h1 class="auth-brand">&#9812; Archon Gaming</h1>
+  <p class="auth-sub" id="domainNote">Sign in with your work email to play.</p>
+
+  <div class="tabs">
+    <button class="tab is-active" data-pane="signin">Sign in</button>
+    <button class="tab" data-pane="signup">Create account</button>
+    <button class="tab" data-pane="request">Request access</button>
+  </div>
+
+  <!-- sign in -->
+  <form id="signinForm" class="auth-form" data-pane="signin">
+    <label class="field">
+      <span>Work email</span>
+      <input id="siEmail" type="email" autocomplete="username" required placeholder="you@company.com">
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input id="siPassword" type="password" autocomplete="current-password" required>
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+    <div class="divider"><span>or</span></div>
+    <button type="button" id="passkeyLogin" class="btn btn-block">&#128273; Sign in with a passkey</button>
+    <p class="hint" id="passkeyHint"></p>
+    <p class="hint"><a href="/reset.html">Forgot your password?</a></p>
+  </form>
+
+  <!-- sign up -->
+  <form id="signupForm" class="auth-form hidden" data-pane="signup">
+    <label class="field">
+      <span>Work email</span>
+      <input id="suEmail" type="email" autocomplete="username" required placeholder="you@company.com">
+    </label>
+    <label class="field">
+      <span>Display name</span>
+      <input id="suName" maxlength="20" required placeholder="How others see you">
+    </label>
+    <label class="field">
+      <span>Password</span>
+      <input id="suPassword" type="password" autocomplete="new-password" required placeholder="At least 8 characters">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    <p class="hint">We email you a 6-digit code to confirm your address.</p>
+  </form>
+
+  <!-- ask an administrator for access -->
+  <form id="requestForm" class="auth-form hidden" data-pane="request">
+    <p class="auth-sub">No invitation? Ask an administrator to add you.</p>
+    <label class="field">
+      <span>Work email</span>
+      <input id="rqEmail" type="email" required placeholder="you@platform3solutions.com" autocomplete="username">
+    </label>
+    <label class="field">
+      <span>Your name</span>
+      <input id="rqName" maxlength="20" required placeholder="How others will see you">
+    </label>
+    <label class="field">
+      <span>Anything to add? (optional)</span>
+      <input id="rqNote" maxlength="300" placeholder="Which team you are on, who knows you…">
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Send request</button>
+    <p class="hint">An administrator reviews it and you get an invitation by email.</p>
+  </form>
+
+  <!-- verify the emailed code -->
+  <form id="verifyForm" class="auth-form hidden">
+    <p class="auth-sub" id="verifyLead">Enter the 6-digit code we emailed you.</p>
+    <label class="field">
+      <span>Verification code</span>
+      <input id="otpCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"
+             pattern="[0-9]{6}" placeholder="123456" class="otp-input" required>
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Verify and continue</button>
+    <button type="button" id="resendBtn" class="btn btn-block">Send a new code</button>
+    <p class="hint">The code expires in 10 minutes. Check your spam folder if it has not arrived.</p>
+  </form>
+
+  <p id="authNotice" class="auth-notice hidden"></p>
+  <p id="authError" class="auth-error hidden"></p>
+</div>
+
+<script src="/vendor/simplewebauthn-browser.js"></script>
+<script src="login.js"></script>
+</body>
+</html>
