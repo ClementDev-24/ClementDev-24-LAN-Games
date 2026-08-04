@@ -108,8 +108,13 @@
     if (showChess) {
       chessGames.forEach(function (g) {
         var seatFree = (!g.players.w || !g.players.b) && g.phase === 'waiting';
+        var mySeat = me && [g.players.w, g.players.b].find(function (p) { return p && p.userId === me.id; });
         var actions = [];
-        if (seatFree) actions.push({ label: 'Play', primary: true, onClick: function () { location.hash = '#/g/' + g.id; } });
+        if (mySeat && !mySeat.connected && g.phase !== 'over') {
+          actions.push({ label: 'Rejoin', primary: true, onClick: function () { location.hash = '#/g/' + g.id; } });
+        } else if (seatFree) {
+          actions.push({ label: 'Play', primary: true, onClick: function () { location.hash = '#/g/' + g.id; } });
+        }
         actions.push({ label: 'Watch', onClick: function () { location.hash = '#/g/' + g.id; } });
         entries.push(card(
           g.name,

@@ -243,7 +243,7 @@ const describeTC = (g) => isTimed(g)
 // ------------------------------------------------------------------ views
 
 function seatView(seat) {
-  return seat ? { name: seat.name, connected: seat.connected } : null;
+  return seat ? { name: seat.name, connected: seat.connected, userId: seat.userId } : null;
 }
 
 function gameView(game) {
@@ -494,7 +494,10 @@ io.on('connection', (socket) => {
     }
 
     game.state = result.state;
-    game.history.push({ san: result.san, from: result.from, to: result.to, colour });
+    game.history.push({
+      san: result.san, from: result.from, to: result.to, colour,
+      board: result.state.board.slice()   // snapshot so clients can browse past positions
+    });
     game.lastMove = { from: result.from, to: result.to };
     game.drawOffer = null;
     game.lastActivity = Date.now();

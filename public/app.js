@@ -73,6 +73,7 @@
   var selected = null;     // square the user picked up
   var pendingPromotion = null;
   var localClock = null;
+  var viewPly = null;      // null = live; otherwise the ply of history being browsed
 
   socket.on('connect', function () {
     setConn(true);
@@ -109,6 +110,7 @@
   socket.on('lobby:list', renderLobby);
   socket.on('game:state', function (view) {
     game = view;
+    if (viewPly !== null && viewPly > game.history.length) viewPly = null;
     renderGame();
   });
   socket.on('game:clock', function (c) {
@@ -127,6 +129,7 @@
     myRole = role;                 // a rematch can hand us the other colour
     flipped = role === 'b';
     selected = null;
+    viewPly = null;
     renderGame();
   });
 
@@ -155,6 +158,7 @@
     flipped = res.role === 'b';
     lastMoveCount = 0;
     lastPhase = null;
+    viewPly = null;
     $('lobbyView').classList.add('hidden');
     $('gameView').classList.remove('hidden');
     if (window.Voice) Voice.init(socket, $('voiceBar'));
@@ -229,6 +233,62 @@
 
   // ---------------------------------------------------------- game UI
   $('flipBtn').addEventListener('click', function () { flipped = !flipped; renderBoard(); });
+
+  // ------------------------------------------------------- move history nav
+  // Browsing the past is purely a local view — the server's game state (and
+  // your ability to move) is untouched until you jump back to Live.
+  function totalPlies() { return game ? game.history.length : 0; }
+  function currentViewPly() { return viewPly === null ? totalPlies() : viewPly; }
+
+  function boardAt(ply) {
+    if (ply <= 0) return ChessEngine.newGame().board;
+    var h = game.history[ply - 1];
+    return (h && h.board) ? h.board : game.board;
+  }
+  function lastMoveAt(ply) {
+    if (ply <= 0) return null;
+    var h = game.history[ply - 1];
+    return h ? { from: h.from, to: h.to } : null;
+  }
+
+  function goToPly(p) {
+    if (!game) return;
+    var max = totalPlies();
+    p = Math.max(0, Math.min(max, p));
+    viewPly = (p === max) ? null : p;
+    selected = null;
+    renderBoard();
+    renderMoves();
+    renderNavState();
+  }
+
+  $('mvFirst').addEventListener('click', function () { goToPly(0); });
+  $('mvPrev').addEventListener('click', function () { goToPly(currentViewPly() - 1); });
+  $('mvNext').addEventListener('click', function () { goToPly(currentViewPly() + 1); });
+  $('mvLive').addEventListener('click', function () { goToPly(totalPlies()); });
+
+  document.addEventListener('keydown', function (e) {
+    if (!game || $('gameView').classList.contains('hidden')) return;
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); goToPly(currentViewPly() - 1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); goToPly(currentViewPly() + 1); }
+  });
+
+  function renderNavState() {
+    if (!game) return;
+    var max = totalPlies(), ply = currentViewPly();
+    $('mvFirst').disabled = ply === 0;
+    $('mvPrev').disabled = ply === 0;
+    $('mvNext').disabled = ply === max;
+    $('mvLive').disabled = viewPly === null;
+    var banner = $('viewingBanner');
+    if (viewPly === null) {
+      banner.classList.add('hidden');
+    } else {
+      banner.textContent = 'Viewing move ' + viewPly + ' of ' + max + ' — browsing history, moves are paused.';
+      banner.classList.remove('hidden');
+    }
+  }
 
   // ---------------------------------------------------- picture-in-picture
   // The live board nodes are moved into the floating window, so play carries on
@@ -330,6 +390,7 @@
     renderStrips();
     renderClocks();
     renderMoves();
+    renderNavState();
     renderChat();
     renderControls();
     renderOverlay();
@@ -361,17 +422,22 @@
     board.textContent = '';
     if (!game) return;
 
+    var live = viewPly === null;
+    var ply = currentViewPly();
+    var boardArr = live ? game.board : boardAt(ply);
+    var lastMove = live ? game.lastMove : lastMoveAt(ply);
+
     var order = [];
     for (var i = 0; i < 64; i++) order.push(i);
     if (flipped) order.reverse();
 
     var kingInCheck = -1;
-    if (game.check && game.phase === 'active') {
-      for (var k = 0; k < 64; k++) if (game.board[k] === game.turn + 'k') kingInCheck = k;
+    if (live && game.check && game.phase === 'active') {
+      for (var k = 0; k < 64; k++) if (boardArr[k] === game.turn + 'k') kingInCheck = k;
     }
 
-    var myTurn = game.phase === 'active' && myRole === game.turn;
-    var targets = selected && game.moveMap[selected] ? game.moveMap[selected] : [];
+    var myTurn = live && game.phase === 'active' && myRole === game.turn;
+    var targets = live && selected && game.moveMap[selected] ? game.moveMap[selected] : [];
 
     order.forEach(function (idx) {
       var r = idx >> 3, f = idx & 7;
@@ -380,13 +446,13 @@
       el.className = 'sq ' + ((r + f) % 2 === 0 ? 'light' : 'dark');
       el.dataset.sq = name;
 
-      if (game.lastMove && (game.lastMove.from === name || game.lastMove.to === name)) {
+      if (lastMove && (lastMove.from === name || lastMove.to === name)) {
         el.classList.add('lastmove');
       }
-      if (selected === name) el.classList.add('selected');
+      if (live && selected === name) el.classList.add('selected');
       if (idx === kingInCheck) el.classList.add('incheck');
 
-      var piece = game.board[idx];
+      var piece = boardArr[idx];
       if (piece) el.appendChild(ChessThemes.pieceEl(piece));
       if (targets.indexOf(name) >= 0) {
         el.classList.add('target');
@@ -398,7 +464,7 @@
       if ((flipped ? r === 0 : r === 7)) el.appendChild(coord('file', 'abcdefgh'[f]));
       if ((flipped ? f === 7 : f === 0)) el.appendChild(coord('rank', String(8 - r)));
 
-      el.addEventListener('click', function () { onSquare(name); });
+      if (live) el.addEventListener('click', function () { onSquare(name); });
       board.appendChild(el);
     });
   }
@@ -559,6 +625,7 @@
   function renderMoves() {
     var list = $('moveList');
     list.textContent = '';
+    var ply = currentViewPly();
     for (var i = 0; i < game.history.length; i += 2) {
       var num = document.createElement('li');
       num.className = 'num';
@@ -568,13 +635,18 @@
         var cell = document.createElement('li');
         cell.className = 'mv';
         if (game.history[i + j]) {
-          cell.textContent = game.history[i + j].san;
-          if (i + j === game.history.length - 1) cell.classList.add('current');
+          var idx = i + j;
+          cell.textContent = game.history[idx].san;
+          cell.classList.add('clickable');
+          if (idx + 1 === ply) cell.classList.add('current');
+          cell.addEventListener('click', function (p) {
+            return function () { goToPly(p); };
+          }(idx + 1));
         }
         list.appendChild(cell);
       }
     }
-    list.scrollTop = list.scrollHeight;
+    if (viewPly === null) list.scrollTop = list.scrollHeight;
   }
 
   // -------------------------------------------------------------- chat

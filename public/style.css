@@ -227,7 +227,17 @@ input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 }
 .move-list .num { color: var(--muted); }
 .move-list .mv { padding: .05rem .25rem; border-radius: 4px; }
+.move-list .mv.clickable { cursor: pointer; }
+.move-list .mv.clickable:hover { background: var(--panel-2); }
 .move-list .mv.current { background: var(--panel-2); color: var(--sel); }
+
+.move-nav { display: flex; gap: .35rem; margin-top: .5rem; }
+.move-nav .btn { flex: 1; }
+.viewing-banner {
+  margin: .5rem 0 0; padding: .4rem .6rem; border-radius: 7px;
+  background: rgba(111, 158, 248, .12); border: 1px solid rgba(111, 158, 248, .35);
+  color: var(--accent); font-size: .8rem;
+}
 
 .chat-log {
   height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: .35rem;
