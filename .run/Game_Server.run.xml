@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- The Node game server. Still at the repository root; Phase 2 moves it to
+       game-server/ as a TypeScript service, at which point this path changes. -->
+  <configuration default="false" name="Game Server" type="NodeJSConfigurationType"
+                 path-to-js-file="server.js" working-dir="$PROJECT_DIR$"
+                 nameIsGenerated="false">
+    <method v="2" />
+  </configuration>
+</component>

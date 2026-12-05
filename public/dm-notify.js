@@ -111,4 +111,62 @@
     if (window.Sfx) { try { window.Sfx.play('chat'); } catch (e) { /* no sound */ } }
     popup(msg.fromName + ': ' + String(msg.body || '').slice(0, 60));
   });
+
+  // ------------------------------------------------------------ game invites
+  var inviteTimer = null;
+  function inviteBanner() {
+    var el = document.getElementById('gameInvite');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'gameInvite';
+    el.className = 'game-invite hidden';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function showInvite(invite) {
+    var box = inviteBanner();
+    box.textContent = '';
+
+    var text = document.createElement('div');
+    text.className = 'game-invite-text';
+    text.textContent = invite.fromName + ' invited you to ' + invite.name;
+    box.appendChild(text);
+
+    var actions = document.createElement('div');
+    actions.className = 'game-invite-actions';
+
+    var join = document.createElement('button');
+    join.type = 'button';
+    join.className = 'btn btn-small btn-primary';
+    join.textContent = 'Join';
+    join.addEventListener('click', function () {
+      box.classList.add('hidden');
+      clearTimeout(inviteTimer);
+      location.href = invite.link;
+    });
+
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'btn btn-small';
+    dismiss.textContent = 'Dismiss';
+    dismiss.addEventListener('click', function () {
+      box.classList.add('hidden');
+      clearTimeout(inviteTimer);
+    });
+
+    actions.appendChild(join);
+    actions.appendChild(dismiss);
+    box.appendChild(actions);
+
+    box.classList.remove('hidden');
+    if (window.Sfx) { try { window.Sfx.play('chat'); } catch (e) { /* no sound */ } }
+    clearTimeout(inviteTimer);
+    inviteTimer = setTimeout(function () { box.classList.add('hidden'); }, 20000);
+  }
+
+  socket.on('game:invite', function (invite) {
+    if (!invite) return;
+    showInvite(invite);
+  });
 })();

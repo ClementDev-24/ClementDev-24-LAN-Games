@@ -9,6 +9,7 @@ const crypto = require('crypto');
 const { parseCookie, stringifySetCookie } = require('cookie');
 const db = require('./db');
 const mailer = require('./mailer');
+const limit = require('./ratelimit');
 
 const {
   generateRegistrationOptions, verifyRegistrationResponse,
@@ -28,23 +29,53 @@ const REQUIRE_INVITE =
 
 // ------------------------------------------------------------------ passwords
 
-function hashPassword(password) {
+// scrypt runs on libuv's thread pool, so a sign-in never stalls the game
+// clocks and frames running on the main thread.
+const scrypt = (password, salt, len, opts) => new Promise((resolve, reject) => {
+  crypto.scrypt(password, salt, len, opts, (err, key) => (err ? reject(err) : resolve(key)));
+});
+
+async function hashPassword(password) {
   const salt = crypto.randomBytes(16);
-  const hash = crypto.scryptSync(password, salt, 64, { N: 16384, r: 8, p: 1 });
+  const hash = await scrypt(password, salt, 64, { N: 16384, r: 8, p: 1 });
   return `scrypt$16384$8$1$${salt.toString('base64')}$${hash.toString('base64')}`;
 }
 
-function verifyPassword(password, stored) {
-  if (!stored) return false;
-  const parts = stored.split('$');
+// Checked against when the account does not exist, so a missing address
+// takes as long to reject as a wrong password.
+const DUMMY_HASH = 'scrypt$16384$8$1$AAAAAAAAAAAAAAAAAAAAAA==$' + Buffer.alloc(64).toString('base64');
+
+async function verifyPassword(password, stored) {
+  const parts = String(stored || DUMMY_HASH).split('$');
   if (parts.length !== 6 || parts[0] !== 'scrypt') return false;
   const [, N, r, p, saltB64, hashB64] = parts;
   const salt = Buffer.from(saltB64, 'base64');
   const expected = Buffer.from(hashB64, 'base64');
-  const actual = crypto.scryptSync(password, salt, expected.length,
+  const actual = await scrypt(String(password), salt, expected.length,
     { N: Number(N), r: Number(r), p: Number(p) });
-  return expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
+  return !!stored && expected.length === actual.length && crypto.timingSafeEqual(expected, actual);
 }
+
+// ------------------------------------------------------------- rate limits
+
+// Wrong passwords: per address (stops guessing one account from many IPs) and
+// per IP (stops one machine trying many accounts). Only failures count.
+const FAIL_WINDOW = 15 * 60000;
+const FAIL_PER_EMAIL = 8;
+const FAIL_PER_IP = 30;
+
+function loginBlocked(req, email) {
+  return limit.blocked('fail-ip:' + req.ip, FAIL_PER_IP, FAIL_WINDOW) ||
+    (email ? limit.blocked('fail-email:' + email, FAIL_PER_EMAIL, FAIL_WINDOW) : 0);
+}
+function loginFailed(req, email) {
+  limit.hit('fail-ip:' + req.ip, FAIL_WINDOW);
+  if (email) limit.hit('fail-email:' + email, FAIL_WINDOW);
+}
+const tooMany = (res, wait) => {
+  res.set('Retry-After', String(wait));
+  return res.status(429).json({ error: `Too many attempts. Try again in ${limit.fmt(wait)}.` });
+};
 
 // ------------------------------------------------------------------ validation
 
@@ -86,9 +117,11 @@ async function createSession(res, userId, userAgent) {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
-    maxAge: SESSION_DAYS * 86400
-    // `secure` is intentionally off so plain-HTTP LAN play works. Turn it on
-    // together with HTTPS if this is ever exposed beyond a trusted network.
+    maxAge: SESSION_DAYS * 86400,
+    // Secure whenever this sign-in arrived over HTTPS (directly, or through a
+    // trusted proxy), so the token is never sent back over plain HTTP. A
+    // plain-HTTP LAN setup still works because there the request is not secure.
+    secure: !!(res.req && res.req.secure) || String(process.env.COOKIE_SECURE || '') === 'true'
   }));
   return token;
 }
@@ -237,7 +270,16 @@ async function resendTooSoon(user, purpose) {
 // ------------------------------------------------------------------ routes
 
 function mount(app) {
-  app.use(attachUser);
+  // Only the API needs to know who is asking. Scoping this keeps a session
+  // lookup in Postgres off every script, stylesheet and image request.
+  app.use('/api', attachUser);
+
+  // A general ceiling on the routes that send email or check secrets.
+  const authBurst = limit.perIp('auth', 40, 15 * 60000);
+  ['/api/auth/register', '/api/auth/verify', '/api/auth/otp/resend',
+    '/api/auth/password/forgot', '/api/auth/password/reset',
+    '/api/auth/passkey/login/options', '/api/auth/passkey/login/verify',
+    '/api/access/request'].forEach((route) => app.post(route, authBurst));
 
   app.get('/api/auth/config', (req, res) => {
     res.json({
@@ -280,7 +322,7 @@ function mount(app) {
       // free of any email step, so signing up works whether or not SMTP is set.
       if (!invitation && REQUIRE_INVITE && !(await db.approvedRequestFor(v.email))) {
         const held = await db.createUser({
-          email: v.email, name: v.name, passwordHash: hashPassword(v.password),
+          email: v.email, name: v.name, passwordHash: await hashPassword(v.password),
           approved: false
         });
         await db.createAccessRequest(v.email, v.name, null);
@@ -297,7 +339,7 @@ function mount(app) {
       }
 
       const row = await db.createUser({
-        email: v.email, name: v.name, passwordHash: hashPassword(v.password)
+        email: v.email, name: v.name, passwordHash: await hashPassword(v.password)
       });
 
       if (invitation) {
@@ -376,11 +418,15 @@ function mount(app) {
     try {
       const email = String((req.body || {}).email || '').trim().toLowerCase();
       const password = String((req.body || {}).password || '');
+      const wait = loginBlocked(req, email);
+      if (wait) return tooMany(res, wait);
       const row = await db.findUserByEmail(email);
       // Same message either way, so this cannot be used to probe for addresses.
-      if (!row || !verifyPassword(password, row.password_hash)) {
+      if (!(await verifyPassword(password, row && row.password_hash))) {
+        loginFailed(req, email);
         return res.status(401).json({ error: 'Email or password is incorrect.' });
       }
+      limit.clear('fail-email:' + email);
       // Signed up, but no administrator has let them in yet.
       if (row.is_approved === false) {
         return res.status(403).json({
@@ -549,6 +595,10 @@ function mount(app) {
         [stored.id, verification.authenticationInfo.newCounter]
       );
       const user = await db.findUserById(stored.user_id);
+      if (!user) return res.status(401).json({ error: 'This passkey is not registered.' });
+      if (user.is_active === false) {
+        return res.status(403).json({ error: 'This account has been deactivated by an administrator.' });
+      }
       if (user.is_approved === false) {
         return res.status(403).json({
           error: 'Your account is still waiting for an administrator to approve it.',
@@ -569,7 +619,10 @@ function mount(app) {
     try {
       const current = String((req.body || {}).currentPassword || '');
       const next = String((req.body || {}).newPassword || '');
-      if (!verifyPassword(current, req.user.password_hash)) {
+      const wait = loginBlocked(req, req.user.email);
+      if (wait) return tooMany(res, wait);
+      if (!(await verifyPassword(current, req.user.password_hash))) {
+        loginFailed(req, req.user.email);
         // 403, not 401: the session is perfectly valid, the password was wrong.
         // A 401 here would make the client think it had been signed out.
         return res.status(403).json({ error: 'Your current password is incorrect.' });
@@ -577,7 +630,7 @@ function mount(app) {
       if (next.length < 8) return res.status(400).json({ error: 'New password must be at least 8 characters.' });
       if (next === current) return res.status(400).json({ error: 'Pick a password you have not used here before.' });
 
-      await db.setPassword(req.user.id, hashPassword(next));
+      await db.setPassword(req.user.id, await hashPassword(next));
       // Invalidate every session, then hand this browser a fresh one.
       await db.dropSessionsFor(req.user.id);
       await createSession(res, req.user.id, req.headers['user-agent']);
@@ -623,7 +676,7 @@ function mount(app) {
       const result = await checkCode(user, 'reset', (req.body || {}).code);
       if (result.error) return res.status(400).json({ error: result.error });
 
-      await db.setPassword(user.id, hashPassword(password));
+      await db.setPassword(user.id, await hashPassword(password));
       // A confirmed reset also proves the address works.
       if (!user.email_verified) await db.markVerified(user.id);
       await db.dropSessionsFor(user.id);        // kick out anyone holding an old session
@@ -651,6 +704,11 @@ function mount(app) {
     const merged = Object.assign({}, req.user.settings || {});
     for (const key of allowed) {
       if (incoming[key] !== undefined) merged[key] = incoming[key];
+    }
+    // The interface colour theme. It ends up in a data attribute on every
+    // page, so only a short lowercase id is accepted.
+    if (typeof incoming.uiTheme === 'string' && /^[a-z]{1,20}$/.test(incoming.uiTheme)) {
+      merged.uiTheme = incoming.uiTheme;
     }
     const saved = await db.saveSettings(req.user.id, merged);
     res.json({ settings: saved });

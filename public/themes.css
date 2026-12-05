@@ -1,7 +1,15 @@
-/* Board palettes and piece sets. Everything keys off data attributes set by
-   ChessThemes.apply(), so changing a theme is a single attribute write. */
+/* ===========================================================================
+   Chess board palettes and piece sets.
 
-/* ------------------------------------------------------------ board colours */
+   Everything keys off data attributes written by ChessThemes.apply(), so
+   changing a theme is one attribute write on <body>. These are separate from
+   the interface colour theme (html[data-ui-theme], in style.css): a player
+   picks the room and the board independently.
+
+   chess3d.js reads --light-sq and --dark-sq off <body> to colour the 3D
+   board. Renaming either would silently leave it on its fallback colours.
+   ========================================================================= */
+
 [data-board-theme="green"]    { --light-sq: #ebecd0; --dark-sq: #779556; }
 [data-board-theme="walnut"]   { --light-sq: #f0d9b5; --dark-sq: #b58863; }
 [data-board-theme="ocean"]    { --light-sq: #dee3e6; --dark-sq: #6f8faf; }
@@ -10,105 +18,96 @@
 [data-board-theme="rose"]     { --light-sq: #f4e0e4; --dark-sq: #c07f8e; }
 [data-board-theme="contrast"] { --light-sq: #ffffff; --dark-sq: #3d3d3d; }
 
-/* coordinate + hint toggles */
 [data-coords="off"] .coord { display: none; }
 [data-hints="off"] .sq.target::before { display: none; }
 
-/* -------------------------------------------------------------- piece sets */
+/* ------------------------------------------------------------------ pieces
+   A piece is an SVG of three groups (see themes.js): .pc-o the outline,
+   .pc-f the fill, .pc-d the detail. A set only has to say three things:
+   the fill, the line, and how heavy the line is. */
 .piece {
-  display: flex; align-items: center; justify-content: center;
-  width: 88%; height: 88%;
-  font-size: .82em; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 86%; height: 86%;
+  --pc-fill: #ffffff; --pc-line: #1b1b22; --pc-w: 3.2;
+}
+.piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.piece .pc-o * {
+  fill: var(--pc-line); stroke: var(--pc-line);
+  stroke-width: var(--pc-w); stroke-linejoin: round;
+}
+.piece .pc-f * { fill: var(--pc-fill); }
+.piece .pc-d * { fill: var(--pc-line); stroke: var(--pc-line); }
+
+/* Outside a themed board (captured pieces, the promotion picker) the default
+   white set above applies; black pieces need their own default too. */
+.piece.b { --pc-fill: #3b3b46; --pc-line: #0a0a0e; }
+
+/* --- Classic: white and charcoal, inked. The dark set carries a hairline of
+   light so it stays readable on the darkest boards. */
+[data-piece-theme="classic"] .piece.w { --pc-fill: #ffffff; --pc-line: #1b1b22; filter: drop-shadow(0 2px 0 rgba(0,0,0,.28)); }
+[data-piece-theme="classic"] .piece.b {
+  --pc-fill: #3b3b46; --pc-line: #0a0a0e;
+  filter: drop-shadow(0 0 .7px rgba(255,255,255,.75)) drop-shadow(0 2px 0 rgba(0,0,0,.28));
 }
 
-/* --- Classic: solid glyphs with a drop shadow --- */
-[data-piece-theme="classic"] .piece.w { color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px rgba(0,0,0,.6); }
-[data-piece-theme="classic"] .piece.b { color: #1d2026; text-shadow: 0 0 1px rgba(255,255,255,.35); }
-
-/* --- Coins: the piece embossed on a metal medallion --- */
+/* --- Coins: a flat disc of gold or silver with the piece stamped on it. */
 [data-piece-theme="coins"] .piece {
-  width: 84%; height: 84%;
-  border-radius: 50%;
-  font-size: .62em;
-  box-shadow: 0 2px 5px rgba(0,0,0,.45), inset 0 -2px 4px rgba(0,0,0,.28), inset 0 2px 3px rgba(255,255,255,.45);
+  width: 84%; height: 84%; padding: 11%;
+  border-radius: 50%; border: 2px solid; --pc-w: 1.2;
+  box-shadow: 0 3px 0 rgba(0,0,0,.35);
 }
-[data-piece-theme="coins"] .piece.w {
-  background: radial-gradient(circle at 34% 28%, #fff7d6 0%, #f2d377 38%, #d9ac3c 72%, #a97c1c 100%);
-  border: 2px solid #b8891f;
-  color: #6b4c0c;
-  text-shadow: 0 1px 0 rgba(255,255,255,.7);
-}
-[data-piece-theme="coins"] .piece.b {
-  background: radial-gradient(circle at 34% 28%, #f2f4f8 0%, #c3c9d4 36%, #8e97a6 72%, #5b626e 100%);
-  border: 2px solid #6d7482;
-  color: #23272e;
-  text-shadow: 0 1px 0 rgba(255,255,255,.45);
-}
+[data-piece-theme="coins"] .piece.w { background: #f3c84b; border-color: #8a6410; --pc-fill: #8a6410; --pc-line: #8a6410; box-shadow: inset 0 0 0 3px #f9e08f, 0 3px 0 rgba(0,0,0,.35); }
+[data-piece-theme="coins"] .piece.b { background: #b9c0cc; border-color: #474e5b; --pc-fill: #2c313a; --pc-line: #2c313a; box-shadow: inset 0 0 0 3px #dfe3ea, 0 3px 0 rgba(0,0,0,.35); }
 
-/* --- Wood: ivory against walnut --- */
-[data-piece-theme="wood"] .piece.w {
-  color: #f7ecd6; text-shadow: 0 1px 1px rgba(90,60,25,.75), 0 0 2px rgba(0,0,0,.35);
-}
-[data-piece-theme="wood"] .piece.b {
-  color: #4a2f18; text-shadow: 0 1px 1px rgba(255,240,215,.35);
-}
+/* --- Wood: boxwood against walnut. */
+[data-piece-theme="wood"] .piece { filter: drop-shadow(0 2px 0 rgba(40,20,5,.35)); }
+[data-piece-theme="wood"] .piece.w { --pc-fill: #f1d9a7; --pc-line: #6b4420; }
+[data-piece-theme="wood"] .piece.b { --pc-fill: #7a4a23; --pc-line: #2a1607; }
 
-/* --- Marble: polished stone with a sheen --- */
-[data-piece-theme="marble"] .piece {
-  background-clip: text; -webkit-background-clip: text; color: transparent;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,.5));
-}
-[data-piece-theme="marble"] .piece.w {
-  background-image: linear-gradient(150deg, #ffffff 0%, #e6e8ec 40%, #c9ccd3 60%, #ffffff 100%);
-}
-[data-piece-theme="marble"] .piece.b {
-  background-image: linear-gradient(150deg, #4a4f5a 0%, #23262d 45%, #14161a 65%, #3c414b 100%);
-}
+/* --- Marble: pale stone against slate, with a soft cast shadow. */
+[data-piece-theme="marble"] .piece { --pc-w: 2.4; filter: drop-shadow(0 3px 2px rgba(0,0,0,.4)); }
+[data-piece-theme="marble"] .piece.w { --pc-fill: #f6f7f9; --pc-line: #7f8593; }
+[data-piece-theme="marble"] .piece.b { --pc-fill: #555b68; --pc-line: #16181d; }
 
-/* --- Neon: glowing edges --- */
-[data-piece-theme="neon"] .piece.w {
-  color: #eafcff;
-  text-shadow: 0 0 4px #7df9ff, 0 0 10px #24d3ff, 0 0 18px #0aa7d6;
-}
-[data-piece-theme="neon"] .piece.b {
-  color: #1a1030;
-  text-shadow: 0 0 4px #ff6ad5, 0 0 10px #d43cc4, 0 0 18px #8f1f9c;
-}
+/* --- Neon: lit tubes. Dark bodies, bright lines, and a glow. */
+[data-piece-theme="neon"] .piece { --pc-w: 2.6; }
+[data-piece-theme="neon"] .piece.w { --pc-fill: #06242b; --pc-line: #7df9ff; filter: drop-shadow(0 0 3px #24d3ff) drop-shadow(0 0 7px #0aa7d6); }
+[data-piece-theme="neon"] .piece.b { --pc-fill: #2a0a2e; --pc-line: #ff6ad5; filter: drop-shadow(0 0 3px #d43cc4) drop-shadow(0 0 7px #8f1f9c); }
 
-/* --- Outline: hollow, stroked --- */
-[data-piece-theme="outline"] .piece {
-  -webkit-text-stroke: 1.6px currentColor;
-  color: transparent;
-}
-[data-piece-theme="outline"] .piece.w { -webkit-text-stroke-color: #ffffff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)); }
-[data-piece-theme="outline"] .piece.b { -webkit-text-stroke-color: #16181d; }
+/* --- Outline: fine lines only, no shadow. */
+[data-piece-theme="outline"] .piece { --pc-w: 1.5; }
+[data-piece-theme="outline"] .piece.w { --pc-fill: #ffffff; --pc-line: #16181d; }
+[data-piece-theme="outline"] .piece.b { --pc-fill: #16181d; --pc-line: #ffffff; }
 
-/* -------------------------------------------------------- settings previews */
+/* ------------------------------------------------- choosing a set, in
+   settings: each option is a small board, so you pick between objects. */
 .preview-board {
   display: grid; width: 100%; max-width: 168px;
-  aspect-ratio: 1 / 1; border-radius: 6px; overflow: hidden;
-  border: 2px solid rgba(0,0,0,.35);
+  aspect-ratio: 1 / 1;
+  border: 5px solid var(--frame); border-radius: var(--r-m);
+  outline: var(--stroke) solid var(--edge); outline-offset: -1px;
+  overflow: hidden; background: var(--frame);
 }
 .preview-board .sq {
-  position: relative; display: flex; align-items: center; justify-content: center;
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
   aspect-ratio: 1 / 1; min-width: 0; min-height: 0; font-size: 2rem;
 }
-.preview-board .sq.light { background: var(--light-sq); }
-.preview-board .sq.dark  { background: var(--dark-sq); }
+.preview-board .sq.light { background-color: var(--light-sq); }
+.preview-board .sq.dark  { background-color: var(--dark-sq); }
 
-.theme-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: .8rem;
-}
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .8rem; }
 .theme-card {
-  background: var(--panel-2); border: 2px solid var(--line);
-  border-radius: 10px; padding: .7rem; cursor: pointer; text-align: left;
   display: flex; flex-direction: column; gap: .5rem; align-items: center;
-  transition: border-color .15s, transform .15s;
+  padding: .65rem; cursor: pointer; text-align: left;
+  color: var(--ink); background: var(--well);
+  border: var(--stroke) solid var(--edge); border-radius: var(--r-m);
+  transition: transform .09s, box-shadow .09s;
 }
-.theme-card:hover { border-color: #46506a; transform: translateY(-2px); }
-.theme-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(111,158,248,.18); }
-.theme-card .tc-name { font-weight: 600; align-self: flex-start; }
-.theme-card .tc-blurb { font-size: .76rem; color: var(--muted); align-self: flex-start; }
-.swatch-row { display: flex; gap: 0; border-radius: 5px; overflow: hidden; width: 100%; height: 28px; }
-.swatch-row span { flex: 1; }
+.theme-card:hover { background: var(--raised); }
+.theme-card.is-active {
+  background: var(--primary); color: var(--on-primary);
+  transform: translateY(-3px); box-shadow: 0 5px 0 var(--shadow);
+}
+.theme-card .tc-name { align-self: flex-start; font-weight: 800; font-family: var(--face-display); }
+.theme-card .tc-blurb { align-self: flex-start; font-size: .78rem; opacity: .85; }

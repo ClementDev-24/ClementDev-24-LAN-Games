@@ -13,194 +13,40 @@ pool.on('error', (err) => console.error('[db] idle client error:', err.message))
 const query = (text, params) => pool.query(text, params);
 
 // ------------------------------------------------------------------ schema
+//
+// The schema is no longer defined here. Flyway owns it, under
+// identity/src/main/resources/db/migration, so changes are versioned and
+// reviewable rather than an idempotent script re-run on every boot.
+//
+// The DDL that used to live here became V1__baseline.sql verbatim. Two things
+// cannot own one schema: while this file still ran CREATE TABLE IF NOT EXISTS
+// it would quietly recreate password_resets, which V2 deliberately drops.
 
-const SCHEMA = `
-CREATE TABLE IF NOT EXISTS users (
-  id            SERIAL PRIMARY KEY,
-  email         TEXT NOT NULL UNIQUE,
-  display_name  TEXT NOT NULL,
-  password_hash TEXT,
-  rating        INTEGER NOT NULL DEFAULT 1200,
-  settings      JSONB  NOT NULL DEFAULT '{}'::jsonb,
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  last_login_at TIMESTAMPTZ
-);
-
--- One row per registered passkey. A user may enrol several devices.
-CREATE TABLE IF NOT EXISTS webauthn_credentials (
-  id            SERIAL PRIMARY KEY,
-  user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  credential_id TEXT NOT NULL UNIQUE,
-  public_key    BYTEA NOT NULL,
-  counter       BIGINT NOT NULL DEFAULT 0,
-  transports    TEXT[],
-  label         TEXT,
-  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-  last_used_at  TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_webauthn_user ON webauthn_credentials(user_id);
-
--- Session tokens are stored hashed, so a database leak cannot be replayed.
-CREATE TABLE IF NOT EXISTS sessions (
-  token_hash  TEXT PRIMARY KEY,
-  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at  TIMESTAMPTZ NOT NULL,
-  user_agent  TEXT
-);
-CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
-
--- Short-lived WebAuthn challenges, keyed by a browser-held handle.
-CREATE TABLE IF NOT EXISTS webauthn_challenges (
-  handle     TEXT PRIMARY KEY,
-  challenge  TEXT NOT NULL,
-  user_id    INTEGER REFERENCES users(id) ON DELETE CASCADE,
-  kind       TEXT NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL
-);
-
-CREATE TABLE IF NOT EXISTS games (
-  id                SERIAL PRIMARY KEY,
-  code              TEXT NOT NULL,
-  name              TEXT,
-  white_user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  black_user_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  white_name        TEXT NOT NULL,
-  black_name        TEXT NOT NULL,
-  result            TEXT,
-  reason            TEXT,
-  moves             JSONB NOT NULL DEFAULT '[]'::jsonb,
-  final_fen         TEXT,
-  base_minutes      INTEGER NOT NULL,
-  increment_seconds INTEGER NOT NULL,
-  white_rating_before INTEGER, white_rating_after INTEGER,
-  black_rating_before INTEGER, black_rating_after INTEGER,
-  started_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
-  ended_at          TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_games_white ON games(white_user_id);
-CREATE INDEX IF NOT EXISTS idx_games_black ON games(black_user_id);
-CREATE INDEX IF NOT EXISTS idx_games_ended ON games(ended_at DESC);
-
--- Email verification was added after the fact. Accounts that already existed
--- were created before there was anything to verify, so they are grandfathered
--- in — adding the feature must not lock out every existing user. Only the
--- first run takes this branch; new sign-ups start unverified as intended.
-DO $$
-BEGIN
-  IF NOT EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_name = 'users' AND column_name = 'email_verified'
-  ) THEN
-    ALTER TABLE users ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT false;
-    UPDATE users SET email_verified = true;
-  END IF;
-END $$;
-
--- Administrators can invite people and approve access requests.
--- is_active lets an admin switch someone off without deleting their history.
-ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin  BOOLEAN NOT NULL DEFAULT false;
-ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active BOOLEAN NOT NULL DEFAULT true;
-
--- Someone who signed up on the create-account page has an account from the
--- start, but cannot sign in until an administrator approves it. Existing rows
--- default to true so nobody already using the server is locked out by this.
-ALTER TABLE users ADD COLUMN IF NOT EXISTS is_approved BOOLEAN NOT NULL DEFAULT true;
-
--- Someone with an organisation address asking to be let in.
-CREATE TABLE IF NOT EXISTS access_requests (
-  id           SERIAL PRIMARY KEY,
-  email        TEXT NOT NULL,
-  display_name TEXT NOT NULL,
-  note         TEXT,
-  status       TEXT NOT NULL DEFAULT 'pending',
-  decided_by   INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  decided_at   TIMESTAMPTZ,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
--- Only one outstanding request per address.
-CREATE UNIQUE INDEX IF NOT EXISTS idx_request_pending
-  ON access_requests(email) WHERE status = 'pending';
-
--- An invitation proves the address works, so accepting one skips the OTP step.
-CREATE TABLE IF NOT EXISTS invitations (
-  id          SERIAL PRIMARY KEY,
-  email       TEXT NOT NULL,
-  token_hash  TEXT NOT NULL UNIQUE,
-  invited_by  INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at  TIMESTAMPTZ NOT NULL,
-  accepted_at TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_invite_email ON invitations(email);
-
--- One-time passcodes for sign-up verification and password reset. The code is
--- a credential, so only its SHA-256 is kept, and attempts are counted so a
--- six-digit code cannot be brute forced.
-CREATE TABLE IF NOT EXISTS email_otps (
-  id          SERIAL PRIMARY KEY,
-  user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  purpose     TEXT NOT NULL,
-  code_hash   TEXT NOT NULL,
-  attempts    INTEGER NOT NULL DEFAULT 0,
-  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at  TIMESTAMPTZ NOT NULL,
-  consumed_at TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_otp_lookup ON email_otps(user_id, purpose, consumed_at);
-
--- Password reset tokens. Stored hashed and single-use, like sessions.
-CREATE TABLE IF NOT EXISTS password_resets (
-  token_hash TEXT PRIMARY KEY,
-  user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  expires_at TIMESTAMPTZ NOT NULL,
-  used_at    TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_resets_user ON password_resets(user_id);
-
--- Person-to-person chat, independent of any game room.
-CREATE TABLE IF NOT EXISTS dm_messages (
-  id           SERIAL PRIMARY KEY,
-  sender_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  body         TEXT NOT NULL,
-  created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
-  read_at      TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_dm_pair ON dm_messages(sender_id, recipient_id, created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_dm_inbox ON dm_messages(recipient_id, read_at);
-
--- Results for the non-chess games (uno, ludo, snakes). Chess keeps its own
--- table because it stores colour-specific columns and Elo.
-CREATE TABLE IF NOT EXISTS matches (
-  id         SERIAL PRIMARY KEY,
-  game       TEXT NOT NULL,
-  code       TEXT NOT NULL,
-  name       TEXT,
-  players    JSONB NOT NULL DEFAULT '[]'::jsonb,
-  standings  JSONB NOT NULL DEFAULT '[]'::jsonb,
-  winner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-  turns      INTEGER NOT NULL DEFAULT 0,
-  started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  ended_at   TIMESTAMPTZ
-);
-CREATE INDEX IF NOT EXISTS idx_matches_game ON matches(game, ended_at DESC);
-CREATE INDEX IF NOT EXISTS idx_matches_winner ON matches(winner_user_id);
-
--- Each game keeps its own board, and an administrator can clear any of them.
--- A reset records a moment rather than deleting anything: the board counts only
--- what was played after it, so match history survives and a reset cannot lose
--- data. One row per game, absent until that board has been reset at least once.
-CREATE TABLE IF NOT EXISTS scoreboard_resets (
-  game     TEXT PRIMARY KEY,
-  reset_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-  reset_by INTEGER REFERENCES users(id) ON DELETE SET NULL
-);
-`;
+// Tables this code expects to find. Checked, never created, so that starting
+// against an unmigrated database fails at once and says what to do, instead of
+// surfacing later as a confusing missing-column error mid-request.
+const REQUIRED_TABLES = [
+  'users', 'sessions', 'webauthn_credentials', 'webauthn_challenges',
+  'games', 'matches', 'dm_messages', 'access_requests', 'invitations',
+  'email_otps', 'scoreboard_resets'
+];
 
 async function migrate() {
-  await query(SCHEMA);
+  const { rows } = await query(
+    `SELECT table_name FROM information_schema.tables
+      WHERE table_schema = 'public' AND table_name = ANY($1::text[])`,
+    [REQUIRED_TABLES]
+  );
+  const found = new Set(rows.map((r) => r.table_name));
+  const missing = REQUIRED_TABLES.filter((t) => !found.has(t));
+  if (missing.length) {
+    throw new Error(
+      'Database is not migrated: missing ' + missing.join(', ') + '. Start the ' +
+      'identity service once (./mvnw spring-boot:run in identity/) to apply the ' +
+      'Flyway migrations.'
+    );
+  }
+
   // Housekeeping: drop expired sessions and challenges on boot.
   await query('DELETE FROM sessions WHERE expires_at < now()');
   await query('DELETE FROM webauthn_challenges WHERE expires_at < now()');
@@ -235,6 +81,9 @@ const findUserById = (id) =>
 
 const touchLogin = (id) =>
   query('UPDATE users SET last_login_at = now() WHERE id = $1', [id]);
+
+const touchLastSeen = (id) =>
+  query('UPDATE users SET last_seen_at = now() WHERE id = $1', [id]);
 
 const saveSettings = (id, settings) =>
   query('UPDATE users SET settings = $2 WHERE id = $1 RETURNING settings', [id, settings])
@@ -453,19 +302,6 @@ const markVerified = (userId) =>
 const setPassword = (userId, hash) =>
   query('UPDATE users SET password_hash = $2 WHERE id = $1', [userId, hash]);
 
-const createReset = (userId, tokenHash, expiresAt) =>
-  query('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES ($1,$2,$3)',
-    [userId, tokenHash, expiresAt]);
-
-/** Consume a reset token: valid, unexpired and unused, exactly once. */
-const consumeReset = (tokenHash) =>
-  query(
-    `UPDATE password_resets SET used_at = now()
-     WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
-     RETURNING user_id`,
-    [tokenHash]
-  ).then((r) => (r.rows[0] ? r.rows[0].user_id : null));
-
 // Signing out everywhere is the correct thing to do after a password change.
 const dropSessionsFor = (userId) =>
   query('DELETE FROM sessions WHERE user_id = $1', [userId]);
@@ -508,7 +344,7 @@ const unreadCounts = (userId) =>
 
 /** Everyone who has an account, so you can message someone who is offline. */
 const allUsers = (limit = 500) =>
-  query('SELECT id, display_name AS name, email, rating FROM users ORDER BY display_name LIMIT $1', [limit])
+  query('SELECT id, display_name AS name, email, rating, last_seen_at FROM users ORDER BY display_name LIMIT $1', [limit])
     .then((r) => r.rows);
 
 // ----------------------------------------------------------- match results
@@ -563,7 +399,20 @@ const SCORE_GAMES = [
   { game: 'chess',  label: 'Chess',            rated: true },
   { game: 'uno',    label: 'UNO',              rated: false },
   { game: 'ludo',   label: 'Ludo',             rated: false },
-  { game: 'snakes', label: 'Snakes & Ladders', rated: false }
+  { game: 'snakes', label: 'Snakes & Ladders', rated: false },
+  { game: 'monopoly', label: 'Monopoly',          rated: false },
+  { game: 'snake',    label: 'Snake Arena',       rated: false },
+  { game: 'tanks',    label: 'Tank Battle',       rated: false },
+  { game: 'race',     label: 'Circuit Race',      rated: false },
+  { game: 'bike',     label: 'Bike Race',         rated: false },
+  { game: 'drag',     label: 'Drag Race',         rated: false },
+  { game: 'trails',   label: 'Trail Bikes',       rated: false },
+  { game: 'pool',     label: 'Pocket Pool',       rated: false },
+  { game: 'carrom',   label: 'Carrom',            rated: false },
+  { game: 'draw',     label: 'Draw & Guess',      rated: false },
+  { game: 'quiz',     label: 'Quiz',              rated: false },
+  { game: 'anagram',  label: 'Anagram Race',      rated: false },
+  { game: 'hangman',  label: 'Hangman',           rated: false }
 ];
 
 const DEFAULT_RATING = 1200;
@@ -693,9 +542,9 @@ async function resetScoreboard(game, adminId) {
 
 module.exports = {
   pool, query, migrate, publicUser,
-  createUser, findUserByEmail, findUserById, touchLogin, saveSettings,
+  createUser, findUserByEmail, findUserById, touchLogin, touchLastSeen, saveSettings,
   recordGame, setRating, leaderboard, gameHistory, recentGames,
-  setPassword, createReset, consumeReset, dropSessionsFor,
+  setPassword, dropSessionsFor,
   issueOtp, latestOtp, bumpOtpAttempts, consumeOtp, dropOtp, markVerified,
   createInvitation, findInvitation, acceptInvitation, hasOpenInvitation,
   listInvitations, revokeInvitation,

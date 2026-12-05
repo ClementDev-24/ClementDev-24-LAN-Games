@@ -4,10 +4,10 @@
 /* ------------------------------------------------ the floating PiP window */
 .pip-body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 14px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--ink);
+  font: 14px/1.45 var(--face-ui);
   overflow-x: hidden;
+  background: var(--page);
 }
 .pip-wrap {
   display: flex; flex-direction: column; gap: .4rem;
@@ -18,7 +18,7 @@
 
 /* the board should take whatever room is left */
 .pip-wrap .board-wrap { flex: 0 0 auto; }
-.pip-wrap .board { border-width: 2px; }
+.pip-wrap .board, .pip-wrap .board-3d { border-width: 5px; }
 .pip-wrap .sq { font-size: min(11vw, 2.4rem); }
 
 .pip-wrap .player-strip { padding: .3rem .5rem; font-size: .8rem; gap: .4rem; }
@@ -35,20 +35,25 @@
 .pip-wrap .stage { gap: .5rem; }
 .pip-wrap .ludo-board, .pip-wrap .snakes-board { max-width: 100%; }
 .pip-wrap .snake-cell { font-size: .45rem; }
-.pip-wrap .sc-hint { display: none; }             /* too small to read in here */
-.pip-wrap .uno-card { width: 44px; height: 64px; font-size: 1.1rem; border-width: 2px; }
+.pip-wrap .uno-card { width: 46px; height: 68px; }
+.pip-wrap .uno-card .uc-value { font-size: 1.25rem; }
+.pip-wrap .uno-card .uc-corner { display: none; }
 .pip-wrap .uno-hand { padding: .4rem; gap: .25rem; }
 .pip-wrap .turn-banner { font-size: .85rem; }
-.pip-wrap .die { font-size: 1.8rem; }
+.pip-wrap .die { width: 2rem; height: 2rem; padding: 4px; }
 .pip-wrap .voice-bar { padding: .3rem .45rem; }
 .pip-wrap .voice-roster { display: none; }
 
 /* --------------------------------------------- placeholder on the main page */
+/* Where the board was, while it is playing in the floating window: an empty
+   space on the table, cut to the board's own shape. */
 .pip-placeholder {
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: .6rem; padding: 2.5rem 1rem; text-align: center;
-  background: var(--panel); border: 2px dashed var(--line); border-radius: var(--radius);
   color: var(--muted);
+  border-radius: var(--r-l);
+  background: var(--well);
+  border: var(--stroke) dashed var(--rule);
 }
 .pip-placeholder p { margin: 0; }
 

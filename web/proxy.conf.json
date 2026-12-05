@@ -1,0 +1,33 @@
+{
+  "/socket.io": {
+    "target": "http://localhost:3000",
+    "ws": true,
+    "secure": false,
+    "logLevel": "warn"
+  },
+  "/actuator": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "logLevel": "warn"
+  },
+  "/saml2": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "logLevel": "warn"
+  },
+  "/login/saml2": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "logLevel": "warn"
+  },
+  "/.well-known/jwks.json": {
+    "target": "http://localhost:8080",
+    "secure": false,
+    "logLevel": "warn"
+  },
+  "/api": {
+    "target": "http://localhost:3000",
+    "secure": false,
+    "logLevel": "warn"
+  }
+}

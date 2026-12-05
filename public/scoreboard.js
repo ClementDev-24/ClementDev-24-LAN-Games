@@ -106,7 +106,10 @@
   function renderBoards(boards) {
     var host = $('boards');
     host.textContent = '';
-    boards.forEach(function (b) { host.appendChild(renderBoard(b)); });
+    // Chess always shows; with a dozen other games, only those that have been played do.
+    boards.filter(function (b) {
+      return b.rated || b.rows.some(function (r) { return r.played > 0; });
+    }).forEach(function (b) { host.appendChild(renderBoard(b)); });
   }
 
   function renderHistory(games) {

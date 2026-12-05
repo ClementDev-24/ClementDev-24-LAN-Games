@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Table · Archon Gaming</title>
+<script src="ui-theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="tables.css">
+<link rel="stylesheet" href="arcade.css">
 <link rel="stylesheet" href="pip.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#127918;</text></svg>">
 </head>
@@ -35,6 +37,7 @@
         <p id="tableMeta" class="meta"></p>
       </div>
       <div class="table-head-actions">
+        <button id="viewBtn" class="btn btn-small hidden" title="Switch to the 3D board">&#9860; 3D</button>
         <button id="pipBtn" class="btn btn-small" title="Play in a floating window">🗗 Pop out</button>
         <span id="tableCode" class="code" title="Click to copy the invite link"></span>
       </div>
@@ -77,11 +80,18 @@
 <div id="toast" class="toast hidden"></div>
 
 <script src="/socket.io/socket.io.js"></script>
+<!-- 3D boards. Modules, so they load after the classic scripts below and
+     announce themselves with a `table3d-ready` event. -->
+<script type="module" src="three-stage.js"></script>
+<script type="module" src="table3d.js"></script>
 <script src="sounds.js"></script>
 <script src="voice.js"></script>
 <script src="pip.js"></script>
+<script src="arcade.js"></script>
 <script src="table.js"></script>
 <script src="dm-notify.js"></script>
 <script src="dm-panel.js"></script>
+<script src="ytbox.js"></script>
+<script src="reactions.js"></script>
 </body>
 </html>

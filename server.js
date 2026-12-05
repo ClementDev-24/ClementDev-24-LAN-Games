@@ -17,6 +17,8 @@ const presence = require('./presence');
 const dm = require('./dm');
 const tables = require('./tables');
 const rtc = require('./rtc');
+const media = require('./media');
+const snapshot = require('./snapshot');
 
 const PORT = process.env.PORT || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -24,6 +26,11 @@ const HOST = process.env.HOST || '0.0.0.0';
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { pingTimeout: 20000 });
+
+// Which proxies may tell us the client's address and scheme (X-Forwarded-*).
+// Rate limits key on req.ip and secure cookies on req.secure, so this matters
+// as soon as a reverse proxy sits in front.
+app.set('trust proxy', process.env.TRUST_PROXY || 'loopback');
 
 app.use(express.json({ limit: '64kb' }));
 
@@ -83,6 +90,11 @@ const clampInt = (v, lo, hi, dflt) => {
   return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt;
 };
 const newId = () => Math.random().toString(36).slice(2, 8).toUpperCase();
+
+// A player gone this long can be ruled to have abandoned the game.
+const ABANDON_MS = 60000;
+// Before the game starts, an empty seat is held this long for a refresh.
+const SEAT_HOLD_MS = 20000;
 
 // ------------------------------------------------------------------ games
 
@@ -158,8 +170,18 @@ function elo(rating, opponentRating, score) {
   return Math.round(rating + K_FACTOR * (score - expected));
 }
 
+/* Rating updates read both ratings and then write them back. Two games
+ * finishing at once for the same player would otherwise each start from the
+ * old rating, and one result would be lost. One process, so a queue is enough. */
+let ratingQueue = Promise.resolve();
+function persistGame(game) {
+  const run = ratingQueue.then(() => persistGameNow(game));
+  ratingQueue = run.catch(() => {});
+  return run;
+}
+
 /** Write a finished game to Postgres and update both players' ratings. */
-async function persistGame(game) {
+async function persistGameNow(game) {
   const w = game.seats.w, b = game.seats.b;
   if (!w || !b || !game.result) return;
 
@@ -243,7 +265,12 @@ const describeTC = (g) => isTimed(g)
 // ------------------------------------------------------------------ views
 
 function seatView(seat) {
-  return seat ? { name: seat.name, connected: seat.connected, userId: seat.userId } : null;
+  if (!seat) return null;
+  return {
+    name: seat.name, connected: seat.connected, userId: seat.userId,
+    // how long they have been gone, so the opponent can be offered the win
+    awayFor: !seat.connected && seat.goneAt ? Date.now() - seat.goneAt : null
+  };
 }
 
 function gameView(game) {
@@ -268,6 +295,7 @@ function gameView(game) {
     drawOffer: game.drawOffer,
     rematch: game.rematch,
     ratingChange: game.ratingChange || null,
+    abandonMs: ABANDON_MS,
     chat: game.chat.slice(-100)
   };
 }
@@ -307,6 +335,7 @@ const broadcastLobby = () => io.to('lobby').emit('lobby:list', lobbyView());
 
 function pushSystem(game, text) {
   game.chat.push({ system: true, text, at: Date.now() });
+  if (game.chat.length > 300) game.chat = game.chat.slice(-200);
   broadcastGame(game);
 }
 
@@ -373,6 +402,14 @@ io.use(async (socket, next) => {
 presence.init(io);
 tables.init(io);
 rtc.init(io);
+media.init(io);
+
+// "Ann started a video" goes into the room's own chat.
+media.setAnnouncer((room, text) => {
+  if (room.indexOf('table:') === 0) return tables.announce(room.slice(6), text);
+  const game = games.get(room);
+  if (game) pushSystem(game, text);
+});
 
 io.on('connection', (socket) => {
   socket.data.gameId = null;
@@ -382,6 +419,7 @@ io.on('connection', (socket) => {
   dm.attach(io, socket);
   tables.attach(io, socket);
   rtc.attach(io, socket);
+  media.attach(io, socket);
 
   socket.on('hello', () => {
     socket.join('lobby');
@@ -396,6 +434,33 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => presence.disconnect(socket));
 
   socket.on('lobby:refresh', () => socket.emit('lobby:list', lobbyView()));
+
+  // Invite someone else online to the game or table the sender is currently in.
+  socket.on('game:invite', ({ toUserId } = {}, ack) => {
+    const target = Number(toUserId);
+    if (!target || target === socket.data.userId) {
+      return ack && ack({ ok: false, error: 'Pick someone else.' });
+    }
+    if (!presence.isOnline(target)) {
+      return ack && ack({ ok: false, error: 'That player is offline.' });
+    }
+
+    let invite = null;
+    const game = games.get(socket.data.gameId);
+    if (game) {
+      invite = { kind: 'chess', id: game.id, name: game.name, link: '/#/g/' + game.id };
+    } else {
+      const table = tables.summary(socket.data.tableId);
+      if (table) invite = { kind: table.game, id: table.id, name: table.name, link: '/table.html#/t/' + table.id };
+    }
+    if (!invite) return ack && ack({ ok: false, error: 'Join or create a game first.' });
+
+    const delivered = presence.emitTo(target, 'game:invite', {
+      from: socket.data.userId, fromName: socket.data.name, ...invite
+    });
+    if (!delivered) return ack && ack({ ok: false, error: 'That player is offline.' });
+    if (typeof ack === 'function') ack({ ok: true });
+  });
 
   socket.on('game:create', (opts = {}, ack) => {
     const game = createGame({
@@ -448,6 +513,8 @@ io.on('connection', (socket) => {
     if (role === 'w' || role === 'b') {
       const seat = game.seats[role];
       const wasDisconnected = !seat.connected;
+      if (seat.releaseTimer) { clearTimeout(seat.releaseTimer); seat.releaseTimer = null; }
+      seat.goneAt = null;
       seat.sockets.add(socket.id);
       seat.connected = true;
       seat.name = socket.data.name || seat.name;
@@ -470,6 +537,7 @@ io.on('connection', (socket) => {
       presence.set(socket.data.userId, 'watching', 'Chess');
     }
     if (typeof ack === 'function') ack({ ok: true, role });
+    media.joinRoom(socket, game.id);
     maybeStart(game);
     broadcastGame(game);
     broadcastLobby();
@@ -536,6 +604,24 @@ io.on('connection', (socket) => {
     }
   });
 
+  // The opponent has been gone for a while: the player still here may take
+  // the win instead of waiting forever (an untimed game never flags).
+  socket.on('game:claim', (_p, ack) => {
+    const game = games.get(socket.data.gameId);
+    const colour = socket.data.role;
+    const reply = (r) => typeof ack === 'function' && ack(r);
+    if (!game || game.phase !== 'active' || (colour !== 'w' && colour !== 'b')) {
+      return reply({ ok: false, error: 'Nothing to claim.' });
+    }
+    const opp = game.seats[Engine.other(colour)];
+    if (!opp || opp.connected || !opp.goneAt || Date.now() - opp.goneAt < ABANDON_MS) {
+      return reply({ ok: false, error: 'Your opponent is still here, or only just left.' });
+    }
+    pushSystem(game, `${game.seats[colour].name} claimed the win: ${opp.name} left the game.`);
+    endGame(game, colour === 'w' ? '1-0' : '0-1', 'abandonment');
+    reply({ ok: true });
+  });
+
   socket.on('game:rematch', () => {
     const game = games.get(socket.data.gameId);
     const colour = socket.data.role;
@@ -583,6 +669,9 @@ io.on('connection', (socket) => {
     io.to(game.id).emit('game:chat', game.chat[game.chat.length - 1]);
   });
 
+  // The shared YouTube player lives in media.js; joinRoom/leaveRoom keep it
+  // pointed at whichever game this socket is in.
+
   socket.on('game:leave', () => {
     detach(socket);
     socket.join('lobby');
@@ -596,6 +685,7 @@ io.on('connection', (socket) => {
     sock.data.gameId = null;
     if (!game) return;
     sock.leave(game.id);
+    media.leaveRoom(sock, game.id);
 
     const role = sock.data.role;
     if (role === 'w' || role === 'b') {
@@ -604,11 +694,24 @@ io.on('connection', (socket) => {
         seat.sockets.delete(sock.id);
         if (seat.sockets.size === 0) {
           seat.connected = false;
-          // Before the game starts an empty seat is released so someone else can take it.
+          seat.goneAt = Date.now();
+          // Before the game starts an empty seat is released so someone else
+          // can take it, but not at once: a refresh should not cost the
+          // creator their colour.
           if (game.phase === 'waiting') {
-            game.seats[role] = null;
+            if (seat.releaseTimer) clearTimeout(seat.releaseTimer);
+            seat.releaseTimer = setTimeout(() => {
+              seat.releaseTimer = null;
+              if (game.seats[role] === seat && seat.sockets.size === 0 && game.phase === 'waiting') {
+                game.seats[role] = null;
+                broadcastGame(game);
+                broadcastLobby();
+              }
+            }, SEAT_HOLD_MS);
           } else if (game.phase === 'active') {
-            pushSystem(game, `${seat.name} disconnected — their clock keeps running.`);
+            pushSystem(game, isTimed(game)
+              ? `${seat.name} disconnected. Their clock keeps running.`
+              : `${seat.name} disconnected. If they are not back within ${ABANDON_MS / 1000} seconds you can claim the win.`);
           }
         }
       }
@@ -625,6 +728,48 @@ io.on('connection', (socket) => {
     broadcastLobby();
   }
 });
+
+// ---------------------------------------------------------------- snapshot
+
+/* Chess games are written to disk every few seconds (snapshot.js) and read
+ * back on boot. Sockets, timers and spectators are not kept: everyone simply
+ * reconnects. A running clock is banked at save time and restarts on boot, so
+ * the downtime is not charged to whoever was to move. */
+snapshot.register('chess', {
+  dump() {
+    const seat = (s) => s && { uid: s.uid, userId: s.userId, name: s.name, ratingBefore: s.ratingBefore };
+    return [...games.values()].map((g) => ({
+      id: g.id, name: g.name, tc: g.tc, state: g.state, phase: g.phase,
+      result: g.result, reason: g.reason,
+      seats: { w: seat(g.seats.w), b: seat(g.seats.b) },
+      history: g.history, lastMove: g.lastMove, chat: g.chat.slice(-100),
+      drawOffer: g.drawOffer, rematch: g.rematch, ratingChange: g.ratingChange || null,
+      clock: { w: remaining(g, 'w') ?? g.clock.w, b: remaining(g, 'b') ?? g.clock.b },
+      createdAt: g.createdAt, startedAt: g.startedAt || null, lastActivity: g.lastActivity || g.createdAt
+    }));
+  },
+  restore(list) {
+    let n = 0;
+    const now = Date.now();
+    for (const d of list || []) {
+      if (!d || !d.id || games.has(d.id) || !d.state) continue;
+      const seat = (s) => s && Object.assign({}, s, { sockets: new Set(), connected: false, goneAt: now });
+      const g = Object.assign({}, d, {
+        seats: { w: seat(d.seats.w), b: seat(d.seats.b) },
+        spectators: new Map(),
+        turnStart: d.phase === 'active' ? now : null,
+        lastActivity: now
+      });
+      g.chat.push({ system: true, text: 'The server restarted. The game carries on from here.', at: now });
+      games.set(g.id, g);
+      n++;
+    }
+    return n;
+  }
+});
+tables.registerSnapshot(snapshot);
+snapshot.restore();
+snapshot.start(5000);
 
 // Bring the schema up to date before accepting traffic — a bad DATABASE_URL
 // should fail loudly at boot rather than on someone's first sign-in.

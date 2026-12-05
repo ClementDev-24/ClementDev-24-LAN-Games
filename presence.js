@@ -5,6 +5,8 @@
  */
 'use strict';
 
+const db = require('./db');
+
 const ONLINE_ROOM = 'presence';
 
 /** userId -> { user, sockets:Set<socketId>, status, detail, since } */
@@ -60,6 +62,7 @@ function disconnect(socket) {
   entry.sockets.delete(socket.id);
   if (entry.sockets.size === 0) {
     online.delete(user.id);
+    db.touchLastSeen(user.id).catch((err) => console.error('[presence] touchLastSeen:', err.message));
   } else if (entry.status !== 'idle') {
     // their remaining tab may not be in that game; the next set() corrects it
     entry.status = 'idle';

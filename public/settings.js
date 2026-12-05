@@ -50,10 +50,56 @@
       else if (b.dataset.lockPiece) ChessThemes.apply(b, Object.assign({}, settings, { pieceTheme: b.dataset.lockPiece }));
       else ChessThemes.apply(b, settings);
     });
+    document.querySelectorAll('.ui-theme-card').forEach(function (c) {
+      var on = c.dataset.id === ArchonTheme.current();
+      c.classList.toggle('is-active', on);
+      c.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
     document.querySelectorAll('.theme-card').forEach(function (c) {
       var active = (c.dataset.kind === 'piece' && c.dataset.id === settings.pieceTheme) ||
                    (c.dataset.kind === 'board' && c.dataset.id === settings.boardTheme);
       c.classList.toggle('is-active', active);
+    });
+  }
+
+  // ---------------------------------------------------------- colour theme
+  /* Each option is a miniature of the interface in that theme, painted from
+     the theme's own four colours so it looks right whichever theme is on. */
+  function buildUiThemes() {
+    var box = $('uiThemes');
+    box.textContent = '';
+    ArchonTheme.THEMES.forEach(function (theme) {
+      var card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ui-theme-card';
+      card.dataset.id = theme.id;
+
+      var mini = document.createElement('div');
+      mini.className = 'ui-theme-mini';
+      mini.style.background = theme.swatch[0];
+      [['m-panel', 1], ['m-btn', 2], ['m-chip', 3], ['m-line', 2]].forEach(function (part) {
+        var i = document.createElement('i');
+        i.className = part[0];
+        i.style.background = theme.swatch[part[1]];
+        mini.appendChild(i);
+      });
+
+      var name = document.createElement('div');
+      name.className = 'tc-name';
+      name.textContent = theme.name;
+      var blurb = document.createElement('div');
+      blurb.className = 'tc-blurb';
+      blurb.textContent = theme.blurb;
+
+      card.appendChild(mini);
+      card.appendChild(name);
+      card.appendChild(blurb);
+      card.addEventListener('click', function () {
+        settings.uiTheme = ArchonTheme.set(theme.id);
+        applyEverywhere();
+        save();
+      });
+      box.appendChild(card);
     });
   }
 
@@ -229,6 +275,10 @@
     if (!data.user) { location.href = '/login.html'; return; }
     me = data.user;
     settings = ChessThemes.normalise(me.settings);
+    // The account's colour theme wins over this browser's; an account that
+    // has never chosen one keeps whatever is showing.
+    if (settings.uiTheme) ArchonTheme.set(settings.uiTheme);
+    else settings.uiTheme = ArchonTheme.current();
     $('whoami').textContent = me.name;
     var adminLink = $('adminLink');
     if (adminLink && me.isAdmin) adminLink.classList.remove('hidden');
@@ -237,6 +287,7 @@
     $('accRating').textContent = me.rating;
 
     TOGGLES.forEach(function (pair) { $(pair[0]).checked = !!settings[pair[1]]; });
+    buildUiThemes();
     buildPieceThemes();
     buildBoardThemes();
     applyEverywhere();

@@ -4,7 +4,8 @@
   "description": "Multiplayer game server: chess, UNO, ludo and snakes & ladders with accounts, presence and direct chat",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test --test-force-exit \"test/*.test.js\""
   },
   "engines": {
     "node": ">=22"
@@ -20,5 +21,8 @@
     "selfsigned": "^5.5.0",
     "socket.io": "^4.8.3"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "three": "^0.186.1"
+  }
 }

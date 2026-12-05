@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Archon Gaming</title>
+<script src="ui-theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="tables.css">
@@ -34,11 +35,119 @@
   <section class="panel create-panel">
     <h2>Start a game</h2>
 
+    <!-- The five games as the objects you would actually pick up off the
+         table. Drawn here rather than set as emoji so they take the table's
+         own materials: the chess tile reads --light-sq / --dark-sq, so it
+         follows whichever board colours you chose in settings. -->
     <div class="game-picker" id="gamePicker">
-      <button type="button" class="game-tab is-active" data-game="chess">&#9814; Chess</button>
-      <button type="button" class="game-tab" data-game="uno">&#127183; UNO</button>
-      <button type="button" class="game-tab" data-game="ludo">&#127918; Ludo</button>
-      <button type="button" class="game-tab" data-game="snakes">&#128013; Snakes</button>
+      <button type="button" class="game-tab is-active" data-game="chess">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="3" y="26" width="7" height="5" fill="var(--light-sq)"/>
+          <rect x="10" y="26" width="7" height="5" fill="var(--dark-sq)"/>
+          <rect x="17" y="26" width="7" height="5" fill="var(--light-sq)"/>
+          <rect x="24" y="26" width="5" height="5" fill="var(--dark-sq)"/>
+          <g fill="#f6efdd" stroke="#2a2318" stroke-width="1.1" stroke-linejoin="round">
+            <path d="M8.5 5.5h3.2v3h2.7v-3h3.2v3h2.7v-3h3.2v6.2l-2.1 2v6.6l2.1 3.2v2.5H6.4v-2.5l2.1-3.2v-6.6l-2.1-2z"/>
+          </g>
+        </svg></span>
+        <span class="gt-name">Chess</span>
+      </button>
+      <button type="button" class="game-tab" data-game="uno">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g transform="rotate(-9 16 16)">
+            <rect x="7" y="3" width="18" height="26" rx="2.6" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/>
+            <rect x="9.3" y="5.3" width="13.4" height="21.4" rx="1.6" fill="#d8443c"/>
+            <ellipse cx="16" cy="16" rx="5.2" ry="8.6" fill="#fbf8f0" transform="rotate(-24 16 16)"/>
+            <text x="16" y="21" text-anchor="middle" font-size="12" font-weight="800" fill="#d8443c">7</text>
+          </g>
+        </svg></span>
+        <span class="gt-name">UNO</span>
+      </button>
+      <button type="button" class="game-tab" data-game="ludo">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g stroke="#2a2318" stroke-width="1">
+            <circle cx="10" cy="10" r="6.4" fill="#d8443c"/>
+            <circle cx="22" cy="10" r="6.4" fill="#4c9a4c"/>
+            <circle cx="10" cy="22" r="6.4" fill="#3f7cc4"/>
+            <circle cx="22" cy="22" r="6.4" fill="#e3b21c"/>
+          </g>
+          <g fill="#fff" opacity=".55">
+            <circle cx="7.9" cy="7.9" r="1.7"/><circle cx="19.9" cy="7.9" r="1.7"/>
+            <circle cx="7.9" cy="19.9" r="1.7"/><circle cx="19.9" cy="19.9" r="1.7"/>
+          </g>
+        </svg></span>
+        <span class="gt-name">Ludo</span>
+      </button>
+      <button type="button" class="game-tab" data-game="snakes">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <path d="M23 5c-5.2 0-7 4.2-7 7s1.8 5.4-1.6 5.4S9 15 6 18c-2.4 2.4-1 8 5 8" fill="none"
+                stroke="#3f8c4f" stroke-width="4.2" stroke-linecap="round"/>
+          <path d="M23 5c-5.2 0-7 4.2-7 7s1.8 5.4-1.6 5.4S9 15 6 18c-2.4 2.4-1 8 5 8" fill="none"
+                stroke="#5fb56f" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="1.4 3.6"/>
+          <circle cx="23.4" cy="5" r="3.5" fill="#3f8c4f"/>
+          <circle cx="24.6" cy="4.1" r=".95" fill="#f6efdd"/>
+        </svg></span>
+        <span class="gt-name">Snakes</span>
+      </button>
+      <button type="button" class="game-tab" data-game="monopoly">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g stroke="#17331f" stroke-width="1" stroke-linejoin="round">
+            <path d="M4 15.5 16 6l12 9.5z" fill="#2fa14e"/>
+            <rect x="7" y="15.5" width="18" height="11.5" fill="#37b659"/>
+            <rect x="20.5" y="7.5" width="3.2" height="4.4" fill="#2fa14e"/>
+          </g>
+          <rect x="13.6" y="19" width="4.8" height="8" fill="#17331f" opacity=".55"/>
+        </svg></span>
+        <span class="gt-name">Monopoly</span>
+      </button>
+      <button type="button" class="game-tab" data-game="snake">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 24h10a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h12" fill="none" stroke="#1b1d24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24h10a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h12" fill="none" stroke="#3aa655" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.4" cy="7" r="1.1" fill="#fff"/></svg></span>
+        <span class="gt-name">Snake</span>
+      </button>
+      <button type="button" class="game-tab" data-game="tanks">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><g stroke="#1b1d24" stroke-width="1.3" stroke-linejoin="round"><rect x="4" y="19" width="24" height="7" rx="3.5" fill="#4d5562"/><rect x="8" y="12" width="14" height="8" rx="2" fill="#e0453a"/><rect x="20" y="14" width="10" height="3.4" fill="#e0453a"/></g></svg></span>
+        <span class="gt-name">Tanks</span>
+      </button>
+      <button type="button" class="game-tab" data-game="race">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 9h18a4 4 0 0 1 0 14H7A4 4 0 0 1 7 9z" fill="none" stroke="#1b1d24" stroke-width="8"/><path d="M7 9h18a4 4 0 0 1 0 14H7A4 4 0 0 1 7 9z" fill="none" stroke="#5a5f6b" stroke-width="5.4"/><rect x="13" y="6" width="6" height="6" rx="1.4" fill="#2f7fd6" stroke="#1b1d24" stroke-width="1.1"/></svg></span>
+        <span class="gt-name">Race</span>
+      </button>
+      <button type="button" class="game-tab" data-game="bike">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><g stroke="#1b1d24" stroke-width="1.6" fill="none"><circle cx="8" cy="21" r="5" fill="#4a4e58"/><circle cx="24" cy="21" r="5" fill="#4a4e58"/></g><path d="M8 21l5-8h7l4 8M13 13l-2-3h-3M20 13l2-4h3" fill="none" stroke="#1b1d24" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 21l5-8h7l4 8M13 13l-2-3h-3M20 13l2-4h3" fill="none" stroke="#f07a1f" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="gt-name">Bikes</span>
+      </button>
+      <button type="button" class="game-tab" data-game="drag">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="22" width="28" height="5" fill="#4a4e58"/><g stroke="#1b1d24" stroke-width="1.2" stroke-linejoin="round"><path d="M3 21v-4l5-1.5 4-4.5h7l4 4.5 6 1.5v4z" fill="#e0453a"/><circle cx="9.5" cy="21.5" r="3.2" fill="#1b1d24"/><circle cx="22.5" cy="21.5" r="3.2" fill="#1b1d24"/></g><g fill="#3ddc68" stroke="#1b1d24" stroke-width=".8"><circle cx="6" cy="6" r="2.4"/><circle cx="12" cy="6" r="2.4"/></g></svg></span>
+        <span class="gt-name">Drag</span>
+      </button>
+      <button type="button" class="game-tab" data-game="trails">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="4" fill="#0c1120" stroke="#1b1d24" stroke-width="1"/><path d="M6 24h10V12h9" fill="none" stroke="#4fc3f7" stroke-width="3.4"/><path d="M26 26V19h-7V7H8" fill="none" stroke="#f07a1f" stroke-width="3.4"/><circle cx="25" cy="12" r="2.6" fill="#fff"/><circle cx="8" cy="7" r="2.6" fill="#fff"/></svg></span>
+        <span class="gt-name">Trails</span>
+      </button>
+      <button type="button" class="game-tab" data-game="pool">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="3" fill="#23875a" stroke="#6a4326" stroke-width="2.6"/><g stroke="#1b1d24" stroke-width="1"><circle cx="11" cy="16" r="3.2" fill="#fff"/><circle cx="19" cy="13.4" r="3.2" fill="#f2c318"/><circle cx="20.6" cy="19.4" r="3.2" fill="#d8402f"/></g></svg></span>
+        <span class="gt-name">Pool</span>
+      </button>
+      <button type="button" class="game-tab" data-game="carrom">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3" fill="#e8cf9e" stroke="#5a3a22" stroke-width="2.6"/><g fill="#17181c"><circle cx="7" cy="7" r="2"/><circle cx="25" cy="7" r="2"/><circle cx="7" cy="25" r="2"/><circle cx="25" cy="25" r="2"/></g><g stroke="#1b1d24" stroke-width="1"><circle cx="16" cy="14" r="3" fill="#d8402f"/><circle cx="12" cy="19" r="3" fill="#f6efdd"/><circle cx="20" cy="19" r="3" fill="#2c2c32"/></g></svg></span>
+        <span class="gt-name">Carrom</span>
+      </button>
+      <button type="button" class="game-tab" data-game="draw">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="20" height="22" rx="2" fill="#fffdf7" stroke="#1b1d24" stroke-width="1.3"/><path d="M8 20c3-7 5 2 7-4s3-3 5-5" fill="none" stroke="#2f6fd0" stroke-width="2" stroke-linecap="round"/><path d="m18 22 9-11 3 2.4-9 11-4 1.4z" fill="#f2c318" stroke="#1b1d24" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
+        <span class="gt-name">Draw</span>
+      </button>
+      <button type="button" class="game-tab" data-game="quiz">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="#9a55d4" stroke="#1b1d24" stroke-width="1.3"/><path d="M11.8 12.6a4.3 4.3 0 1 1 6.4 3.8c-1.5.9-2.2 1.6-2.2 3.3" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="16" cy="23.4" r="1.7" fill="#fff"/></svg></span>
+        <span class="gt-name">Quiz</span>
+      </button>
+      <button type="button" class="game-tab" data-game="anagram">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><g stroke="#1b1d24" stroke-width="1.2" font-weight="800" font-size="9" text-anchor="middle"><rect x="2" y="9" width="12" height="13" rx="2" fill="#fbf7ec" transform="rotate(-8 8 15)"/><rect x="17" y="10" width="12" height="13" rx="2" fill="#fbf7ec" transform="rotate(7 23 16)"/></g><g fill="#1b1d24" font-weight="800" font-size="9" text-anchor="middle"><text x="8" y="19" transform="rotate(-8 8 15)">B</text><text x="23" y="20" transform="rotate(7 23 16)">A</text></g></svg></span>
+        <span class="gt-name">Anagram</span>
+      </button>
+      <button type="button" class="game-tab" data-game="hangman">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 28h14M9 28V4h12v4"/><circle cx="21" cy="11" r="3" fill="#fbf7ec"/><path d="M21 14v7m0-5-3 3m3-3 3 3"/></g></svg></span>
+        <span class="gt-name">Hangman</span>
+      </button>
     </div>
 
     <!-- chess options -->
@@ -83,11 +192,21 @@
       <button type="submit" class="btn btn-primary btn-block">Create chess game</button>
     </form>
 
-    <!-- table games (uno / ludo / snakes) -->
+    <!-- every game except chess opens a table -->
     <form id="tableForm" class="create-form hidden" data-for="table">
       <label class="field">
         <span>Table name</span>
         <input id="tableName" maxlength="40" placeholder="Lunch break game" autocomplete="off">
+      </label>
+      <label class="field hidden" id="trackField">
+        <span>Circuit</span>
+        <select id="trackPick">
+          <option value="">Surprise me</option>
+          <option value="lakeside">Lakeside — flowing, 4 laps</option>
+          <option value="oval">Speedway — flat-out oval, 6 laps</option>
+          <option value="eight">Figure Eight — crosses itself, 4 laps</option>
+          <option value="twister">Twister — tight and technical, 3 laps</option>
+        </select>
       </label>
       <p class="hint" id="tableRules"></p>
       <button type="submit" class="btn btn-primary btn-block">Open table</button>
@@ -145,6 +264,7 @@
       <div class="player-strip" id="stripTop"></div>
 
       <div class="board-wrap">
+        <div id="board3d" class="board-3d hidden"></div>
         <div id="board" class="board"></div>
         <div id="promotion" class="promotion hidden"></div>
         <div id="gameOver" class="game-over hidden"></div>
@@ -156,11 +276,13 @@
 
       <div class="board-controls">
         <button id="flipBtn" class="btn btn-small">Flip board</button>
+        <button id="viewBtn" class="btn btn-small hidden" title="Switch to the 3D board">&#9823; 3D</button>
         <button id="soundBtn" class="btn btn-small" title="Toggle sound effects">🔊</button>
         <button id="pipBtn" class="btn btn-small" title="Play in a floating window">🗗 Pop out</button>
         <button id="drawBtn" class="btn btn-small">Offer draw</button>
         <button id="resignBtn" class="btn btn-small btn-danger">Resign</button>
         <button id="rematchBtn" class="btn btn-small hidden">Rematch</button>
+        <button id="claimBtn" class="btn btn-small btn-primary hidden" title="Your opponent has left the game">Claim win</button>
         <button id="leaveBtn" class="btn btn-small">Back to lobby</button>
       </div>
     </section>
@@ -204,6 +326,10 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="chess-engine.js"></script>
+<!-- 3D board. Modules, so they load after the classic scripts below and
+     announce themselves with a `chess3d-ready` event. -->
+<script type="module" src="three-stage.js"></script>
+<script type="module" src="chess3d.js"></script>
 <script src="themes.js"></script>
 <script src="sounds.js"></script>
 <script src="voice.js"></script>
@@ -212,5 +338,7 @@
 <script src="social.js"></script>
 <script src="dm-notify.js"></script>
 <script src="dm-panel.js"></script>
+<script src="ytbox.js"></script>
+<script src="reactions.js"></script>
 </body>
 </html>

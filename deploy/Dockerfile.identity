@@ -1,0 +1,16 @@
+# Build
+FROM maven:3.9-eclipse-temurin-21 AS build
+WORKDIR /build
+COPY identity/pom.xml .
+RUN mvn -B -ntp dependency:go-offline
+COPY identity/src ./src
+RUN mvn -B -ntp -DskipTests package
+
+# Run
+FROM eclipse-temurin:21-jre
+RUN useradd --system --create-home --uid 10001 archon
+WORKDIR /app
+COPY --from=build /build/target/*.jar app.jar
+USER archon
+EXPOSE 8080
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

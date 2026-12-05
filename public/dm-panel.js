@@ -56,6 +56,7 @@
     '    <button type="button" class="btn btn-small btn-primary hidden" id="dmGroupGo">Call selected</button>',
     '    <button type="button" class="btn btn-small hidden" id="dmGroupCancel">Cancel</button>',
     '  </div>',
+    '  <div class="dm-people-note hidden" id="dmPeopleNote"></div>',
     '  <div id="dmPeopleList"></div>',
     '</div>',
     '<div class="dm-panel-body hidden" id="dmPanelChat">',
@@ -96,6 +97,53 @@
   }
 
   var isOpen = function () { return !panel.classList.contains('hidden'); };
+
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function fmtLastSeen(iso) {
+    if (!iso) return 'offline';
+    var then = new Date(iso), now = new Date();
+    var diffMs = now - then;
+    if (diffMs < 60000) return 'last seen just now';
+    if (diffMs < 3600000) return 'last seen ' + Math.floor(diffMs / 60000) + 'm ago';
+    if (sameDay(then, now)) {
+      return 'last seen at ' + then.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    var yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (sameDay(then, yesterday)) return 'last seen yesterday';
+    return 'last seen ' + then.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function dayLabel(d) {
+    var now = new Date();
+    if (sameDay(d, now)) return 'Today';
+    var yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (sameDay(d, yesterday)) return 'Yesterday';
+    var opts = { month: 'long', day: 'numeric' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString([], opts);
+  }
+
+  function inviteToGame(person) {
+    socket.emit('game:invite', { toUserId: person.id }, function (res) {
+      if (!res || !res.ok) return setPeopleNote((res && res.error) || 'Could not send the invite.');
+      setPeopleNote('Invite sent to ' + person.name + '.');
+    });
+  }
+
+  var peopleNoteTimer = null;
+  function setPeopleNote(text) {
+    var note = $('dmPeopleNote');
+    if (!note) return;
+    note.textContent = text;
+    note.classList.toggle('hidden', !text);
+    clearTimeout(peopleNoteTimer);
+    if (text) peopleNoteTimer = setTimeout(function () { note.classList.add('hidden'); }, 3200);
+  }
 
   // ------------------------------------------------------------ people list
   function loadPeople() {
@@ -139,7 +187,7 @@
       }
 
       row.appendChild(el('span', 'dm-person-name', person.name));
-      row.appendChild(el('span', 'dm-person-status', on ? 'online' : 'offline'));
+      row.appendChild(el('span', 'dm-person-status', on ? 'online' : fmtLastSeen(person.lastSeen)));
 
       if (unread[person.id]) {
         row.appendChild(el('span', 'dm-badge', String(unread[person.id])));
@@ -155,7 +203,20 @@
           openConversation(person);
         }
       });
-      box.appendChild(row);
+
+      var wrap = el('div', 'dm-person-row');
+      wrap.appendChild(row);
+      if (on && !selecting) {
+        var invite = el('button', 'dm-invite', 'Invite');
+        invite.type = 'button';
+        invite.title = 'Invite ' + person.name + ' to your game';
+        invite.addEventListener('click', function (e) {
+          e.stopPropagation();
+          inviteToGame(person);
+        });
+        wrap.appendChild(invite);
+      }
+      box.appendChild(wrap);
     });
   }
 
@@ -194,7 +255,7 @@
       $('dmPanelBack').classList.remove('hidden');
       $('dmCallBtn').classList.remove('hidden');
       $('dmPanelTitle').textContent = person.name;
-      $('dmPanelSub').textContent = onlineById[person.id] ? 'online' : 'offline';
+      $('dmPanelSub').textContent = onlineById[person.id] ? 'online' : fmtLastSeen(person.lastSeen);
       renderLauncher();
       renderMessages();
       $('dmPanelInput').focus();
@@ -208,12 +269,17 @@
       log.appendChild(el('p', 'empty', 'No messages yet — say hello.'));
       return;
     }
+    var lastDay = null;
     messages.forEach(function (m) {
+      var when = new Date(m.created_at || m.at);
+      if (!lastDay || !sameDay(when, lastDay)) {
+        log.appendChild(el('div', 'day-sep', dayLabel(when)));
+        lastDay = when;
+      }
       var mine = me && (m.sender_id === me.id || m.from === me.id);
       var row = el('div', 'dm-msg' + (mine ? ' mine' : ''));
       row.appendChild(el('span', 'dm-body', m.body));
-      row.appendChild(el('span', 'dm-time', new Date(m.created_at || m.at)
-        .toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
+      row.appendChild(el('span', 'dm-time', when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })));
       log.appendChild(row);
     });
     log.scrollTop = log.scrollHeight;
@@ -393,7 +459,7 @@
       onlineById = {};
       (list || []).forEach(function (p) { onlineById[p.id] = p; });
       renderPeople();
-      if (openWith) $('dmPanelSub').textContent = onlineById[openWith.id] ? 'online' : 'offline';
+      if (openWith) $('dmPanelSub').textContent = onlineById[openWith.id] ? 'online' : fmtLastSeen(openWith.lastSeen);
     });
 
     socket.on('auth:me', function (user) { me = user; });

@@ -1,9 +1,31 @@
 # Archon Gaming
 
-Self-hosted multiplayer game server with accounts: **Chess, UNO, Ludo and Snakes & Ladders**.
+Self-hosted multiplayer game server with accounts: **Chess, UNO, Ludo, Snakes & Ladders, Monopoly**,
+eight arcade games (**Snake Arena, Tank Battle, Circuit Race, Bike Race, Drag Race, Trail Bikes, Pocket Pool, Carrom**) and four
+party games (**Draw & Guess, Quiz, Anagram Race, Hangman**).
 Games run in parallel, anyone can watch, everyone online is visible to everyone else with a live
 status, and any two people can chat directly from the home page. Results are stored in
 PostgreSQL.
+
+## Repository layout
+
+This is a polyglot monorepo. **Docker is not required** — see
+[docs/runbook.md](docs/runbook.md) for how to run everything natively, from
+IntelliJ or a terminal.
+
+| Path | What |
+|---|---|
+| `identity/` | Java 21 / Spring Boot 4. Owns the database; Flyway owns the schema. From Phase 1, owns authentication and SAML SSO too. |
+| `server.js`, `games/`, `public/` | The Node game server, still at the root. Phase 2 moves it to `game-server/` as TypeScript. |
+| `web/` | Angular 22 app. Replaces `public/` page by page in Phase 3. |
+| `packages/` | Shared TypeScript: game rules and the socket protocol (Phase 2). |
+| `deploy/` | Caddyfile, Dockerfiles, Compose — production and CI only. |
+| `.run/` | Committed IntelliJ run configurations, including **Archon (all)**. |
+
+> **The schema is no longer created by `db.js`.** Flyway owns it, under
+> `identity/src/main/resources/db/migration`. `db.js` now checks that the tables
+> it needs exist and fails with a clear message if the database has not been
+> migrated. Add changes as new `V<n>__*.sql` files.
 
 ## Setup
 
@@ -24,7 +46,7 @@ PostgreSQL.
    REQUIRE_INVITE=true
    ADMIN_EMAIL=admin@platform3solutions.com
    ADMIN_NAME=Administrator
-   ADMIN_PASSWORD=ChangeMe-Archon-2026!
+   ADMIN_PASSWORD=<pick-a-long-unique-password>
 
    # Voice chat needs HTTPS off localhost. Serves TLS alongside HTTP.
    ENABLE_HTTPS=true
@@ -59,8 +81,21 @@ The schema is created and migrated automatically at boot. Open <http://localhost
 | **UNO** | 2–6 | 108-card deck, wilds, draw-2/4, skip, reverse, UNO calls and catches |
 | **Ludo** | 2–4 | 52-cell ring, yards and home columns, captures, safe squares |
 | **Snakes & Ladders** | 2–4 | 100 squares, 9 ladders, 10 snakes, exact finish |
+| **Monopoly** | 2–6 | Streets, colour groups, building; ends at round 60 |
+| **Snake Arena** | 2–6 | Real time. Last snake moving takes the round; first to three rounds |
+| **Tank Battle** | 2–6 | Real time. Three hits a tank, shells bounce once; first to five kills |
+| **Circuit Race** | 2–6 | Real time. Four circuits to pick from; cars slide, bump each other and carry nitro |
+| **Bike Race** | 2–6 | The same circuits on motorbikes: quicker and sharper, with less grip |
+| **Drag Race** | 2–6 | Three quarter-mile heats on one button: launch on green, change up in the green band |
+| **Trail Bikes** | 2–6 | Real time. Every bike leaves a wall behind it; last one running takes the round |
+| **Pocket Pool** | 2–4 | Turn-based with simulated physics. A point a ball; potting the cue ball costs one |
+| **Carrom** | 2–4 | Turn-based with simulated physics. Black 1, white 2, queen 5 once covered; pocketing the striker costs a point |
+| **Draw & Guess** | 2–10 | One player draws a word, the rest type guesses against the clock |
+| **Quiz** | 2–12 | Ten questions, 15 seconds each, everyone answers at once |
+| **Anagram Race** | 2–10 | Eight scrambled words; first to solve each scores most |
+| **Hangman** | 2–8 | Take turns guessing letters; five words, six wrong guesses each |
 
-Chess lives on its own board page. The other three share a generic *table* page — pick a game on
+Chess lives on its own board page. All the others share a generic *table* page — pick a game on
 the home page, open a table, and share the `#CODE` link. Anyone joining a table that has already
 started, or a full one, watches instead. Every table has its own chat.
 
@@ -77,6 +112,108 @@ another player's cards — including spectators.
   or getting a token home earns another roll; three sixes in a row forfeits the turn.
 - **Snakes & Ladders** — you must land on 100 exactly. A 6 earns another turn; three sixes
   forfeits it.
+
+## How the interface is built
+
+The interface is drawn like the parts of a boxed board game: flat pieces of
+card with an inked outline, each sitting a fixed height above the page and
+casting a hard, unblurred shadow. Nothing is textured, which is what lets the
+whole look be re-inked.
+
+### Colour themes
+
+A colour theme is one block of tokens in `public/style.css`, switched by the
+`data-ui-theme` attribute on `<html>`. Seven ship: Midnight, Chalk, Forest,
+Oak, Candy, Arcade and Contrast. A player picks one under **Settings → Colour
+theme**; it is saved to their account (`settings.uiTheme`) and mirrored in
+`localStorage`, and with nothing chosen the page follows the device's
+light/dark preference.
+
+`public/ui-theme.js` is loaded synchronously in `<head>` on every page so the
+theme is applied before first paint. It owns the list of themes; `auth.js`
+only checks that a saved value is a short lowercase id.
+
+| Token | What it is |
+|---|---|
+| `--page` | the table everything sits on |
+| `--surface`, `--raised`, `--well` | a panel, a card lying on a panel, a recess (fields, logs) |
+| `--ink`, `--muted` | text and secondary text |
+| `--edge`, `--shadow` | the outline pen and the hard drop shadow |
+| `--primary` / `--on-primary` | the one thing to press, and whatever is current |
+| `--accent`, `--good`, `--warn`, `--danger`, `--link` | second colour and states |
+| `--frame`, `--stage-bg`, `--stage-base`, `--stage-light` | a board's rim, and the 3D scene's backdrop, slab and sky light |
+
+To add a theme: copy a `[data-ui-theme="…"]` block in `style.css`, add a line
+to `THEMES` in `ui-theme.js`, and check text contrast (every text-on-surface
+pair in the shipped themes is 4.5:1 or better). No rule outside those blocks
+should name an interface colour directly, or it will not follow the theme.
+
+### What does not follow the theme
+
+The games keep their own colours in every theme: UNO's four suits, each
+player's token colour, Monopoly's eight property groups, and the pale printed
+card the table-game boards sit on (`--card` in `tables.css`). The chessboard's
+squares and piece set are separate choices on the same settings page
+(`data-board-theme` / `data-piece-theme` on `<body>`, in `themes.css`).
+
+### Game artwork
+
+There are no image files and no web fonts, so everything works on a LAN with
+no internet.
+
+- **Chess pieces** are SVG shapes defined in `themes.js` (`SHAPES`), not font
+  glyphs. A piece set is three CSS variables: fill, line and line weight.
+  `chess3d.js` has a matching pair of materials per set (`PIECE_SETS`).
+- **UNO cards** have corner indices and a centre oval; skip, reverse and wild
+  are drawn symbols, in both `table.js` and the 3D card textures.
+- **Ludo** shows a yard per player in the middle of the ring with all four of
+  that player's tokens, including those on the home column and home.
+- **Snakes & Ladders** draws each snake and ladder as an SVG overlay from one
+  square's centre to the other's.
+- **Dice** are CSS-grid cubes with real pips.
+
+`chess3d.js` reads `--light-sq` / `--dark-sq` off `<body>`, and the 3D scenes
+read `--stage-base` / `--stage-light`; renaming any of them silently leaves
+the 3D view on its fallback colours.
+
+Stylesheets load in this order, later ones winning ties: `style.css`,
+`themes.css`, `tables.css`, `pip.css`.
+
+## 3D boards
+
+Every board can be played in 3D. The button beside **Flip board** (chess) or
+**Pop out** (the table games) switches between the 3D board and the original
+flat one, and the choice is remembered per browser.
+
+The 3D views are a rendering layer only. They read exactly the same state the
+flat boards read and call the same handlers, so no rule, socket event or server
+route changed — switching mid-game is safe, and the flat board remains a
+complete fallback.
+
+| File | What it does |
+|---|---|
+| `public/three-stage.js` | Shared scene, camera, lighting, picking and render loop |
+| `public/chess3d.js` | The chess board and its pieces |
+| `public/table3d.js` | UNO, Ludo, Snakes & Ladders and Monopoly |
+| `public/vendor/three*.js` | three.js, vendored so the app works offline on a LAN |
+
+Pieces, boards, dice and cards are all generated in code — there are no model
+or texture files to download.
+
+**It degrades rather than failing.** Where WebGL is missing the button is
+hidden and the flat board is used. The stage also draws its first frame plainly
+and only turns on shadows, a higher pixel ratio and image-based lighting once a
+frame has proved fast enough, because on a machine with no GPU a full-quality
+first frame can take tens of seconds and freeze the tab. It drops back if
+frames later turn slow, and it only redraws when something actually changes.
+
+Picture-in-Picture keeps using the flat board: a WebGL canvas cannot survive
+being moved into another document.
+
+To update three.js, bump it in `devDependencies` and copy `build/three.module.js`,
+`build/three.core.js`, `examples/jsm/controls/OrbitControls.js` and
+`examples/jsm/environments/RoomEnvironment.js` into `public/vendor/`, rewriting
+the bare `from 'three'` imports in the latter two to `'./three.module.js'`.
 
 ## Sound
 
@@ -120,6 +257,29 @@ Browsers without that API (Firefox and Safari today) fall back to a small ordina
 running the same page in compact mode. It cannot float above other windows, but it is small and
 independent.
 
+## Watching together, reactions and leaving mid-game
+
+**▶ Music & video.** In a game or at a table the YouTube box is shared (`media.js`,
+`public/ytbox.js`). **Play now** plays a link for everyone in the room. **Queue** lines it up after
+the current video. Play, pause, seek and skip from anyone reach every screen, and someone who
+joins late starts where the others are. Each screen checks itself against the room once a second
+and seeks back if it drifts more than two seconds. The title of whatever starts is posted in the
+room's chat. Volume and mute are per person, and **✕** closes it for you only. In the lobby the
+box is yours alone.
+
+**Reactions.** The emoji row above each chat floats a reaction up everyone's screen in that room.
+
+**Someone left.** If a player is disconnected for a minute during a game, the others are offered
+**Claim win** (chess) or **End game** (tables). Those who left finish last; one remaining player
+wins, several share first place. An untimed game can therefore no longer stall for ever.
+
+**Play again.** After a table game, **Play again** starts a new one with the same people once
+everyone still there agrees. Empty seats are freed.
+
+**Restarts.** Live chess games and turn-based tables are saved to `.state/live.json` every five
+seconds and on shutdown, and restored on boot (`snapshot.js`). Running clocks restart on boot, so
+downtime is not charged to anyone. Real-time arcade games are not restored.
+
 ## People, presence and direct chat
 
 The home page lists **everyone with an account**, with a live dot:
@@ -142,7 +302,7 @@ On first boot, if no administrator exists, one is created from `.env`:
 ```
 ADMIN_EMAIL=admin@platform3solutions.com
 ADMIN_NAME=Administrator
-ADMIN_PASSWORD=ChangeMe-Archon-2026!
+ADMIN_PASSWORD=<pick-a-long-unique-password>
 ```
 
 **Sign in and change that password** (Settings → Change password). Leave `ADMIN_PASSWORD` out
@@ -220,11 +380,48 @@ out on every other device.
 > `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` set, in `.env`. The connection is checked at
 > boot and the result printed, so a bad configuration is obvious immediately.
 
+## Arcade and party games
+
+The eight newer games run on the same table manager as the board games, through three optional
+hooks on an engine (`tables.js` documents them at the top):
+
+| Hook | Used by | What it does |
+| --- | --- | --- |
+| `tickMs` + `tick(state, now)` | snake, tanks, race, bike, drag, trails, draw, quiz, anagram | The table runs a clock while the game is live. `tick` returns `'state'` to send every seat its full view, `'frame'` to send only the moving part (`engine.frame`), or nothing. |
+| `input(state, seat, data)` | snake, tanks, race, bike, drag, trails, draw | High-rate input (steering, pen strokes) on the `table:input` event. Nothing is broadcast back; it can return `{ relay }` to pass data straight to the other screens. |
+| `sync(state)` | draw | Sent to a screen as it opens the table, so a late arrival gets the picture so far. |
+| `options(raw)` | race, bike | Vets what the host chose when opening the table (the circuit) and the result is handed to `create(seats, options)`. |
+
+- **The server simulates everything.** Snake steps 8 times a second, tanks and racing 20. Browsers
+  send only key state and draw what they are told, smoothing between the last two frames. A pool or carrom
+  shot is played out on the server in one go and the recorded ball paths are sent for every
+  screen to replay.
+- **Hidden information stays on the server.** The word being drawn, quiz answers and anagram
+  solutions are only put in a seat's view once that seat is allowed to see them.
+- **Words and questions** are plain lists in `games/words.js`. Add to them freely.
+- **Screens** for these games are in `public/arcade.js` and `public/arcade.css`. `table.js` hands
+  the stage over whenever `Arcade.has(game)`. A screen is built once and updated in place, so a
+  text box keeps what is being typed while scores change around it. There is no 3D view for
+  these games.
+- **Controls:** arrow keys or W A S D, space to fire. On touch screens an on-screen pad appears.
+- **Circuits** are in `games/tracks.js`: a list of control points, a tarmac width and a lap count
+  each. Add one there and add an `<option>` to `#trackPick` in `public/index.html`. Circuit Race
+  and Bike Race are one engine (`games/race.js`) built twice with different handling numbers.
+- **Limits worth knowing:** tanks do not collide with each other; circuits have no walls, only
+  grass that slows you; a game in
+  progress is lost if the server restarts (true of every table game); nobody can join a party
+  game after it starts, only watch.
+
+To add a game: write `games/<id>.js` exporting `id`, `name`, `minPlayers`, `maxPlayers`, `create`,
+`act`, `view`, `status` (plus any hooks above), register it in `ENGINES` in `tables.js` and in
+`SCORE_GAMES` in `db.js`, add a tab in `public/index.html` and a blurb in `public/social.js`, and
+add a renderer to `G` in `public/arcade.js`.
+
 ## Scoreboard
 
-Chess results carry **Elo** (K=24, from 1200) with full SAN move lists and final FEN. UNO, Ludo
-and Snakes results are stored per match with standings and the winner. The scoreboard shows the
-chess leaderboard, a wins table for the other three games, your history, and recent games.
+Chess results carry **Elo** (K=24, from 1200) with full SAN move lists and final FEN. Every other
+game stores one row per match with standings and the winner. The scoreboard shows the chess
+leaderboard, a wins table for each other game that has been played, your history, and recent games.
 
 ## Layout
 
@@ -244,10 +441,15 @@ chess leaderboard, a wins table for the other three games, your history, and rec
 | `tls.js` | Optional HTTPS with a self-signed certificate |
 | `public/sounds.js` | Web Audio sound effects, synthesised at runtime |
 | `public/voice.js` | WebRTC mesh client, mute and speaking indicators |
-| `games/uno.js`, `games/ludo.js`, `games/snakes.js` | Rules engines (pure, no I/O) |
+| `games/uno.js`, `ludo.js`, `snakes.js`, `monopoly.js` | Board and card rules engines (pure, no I/O) |
+| `games/snake.js`, `tanks.js`, `race.js`, `drag.js`, `trails.js`, `pool.js`, `carrom.js` | Arcade engines: server-side simulation |
+| `games/tracks.js` | Racing circuits |
+| `games/draw.js`, `quiz.js`, `anagram.js`, `hangman.js` | Party game engines |
+| `games/common.js`, `games/words.js` | Shared scoring helpers; word and question lists |
+| `public/arcade.js`, `arcade.css` | Screens for the arcade and party games |
 | `public/chess-engine.js` | Chess rules, shared by server and browser |
 | `public/index.html`, `app.js`, `social.js` | Home page: lobby, people, direct chat, chess board |
-| `public/table.html`, `table.js` | UNO / Ludo / Snakes table |
+| `public/table.html`, `table.js` | The table page for every game except chess |
 | `public/login.html`, `reset.html`, `settings.html`, `scoreboard.html` | Auth and account pages |
 
 ## Architecture notes
@@ -265,7 +467,15 @@ chat and persistence.
 - `.env` is gitignored; never commit it.
 - Session cookies carry a random 32-byte token, stored server-side only as a SHA-256 hash. There
   is no signing secret to configure — nothing in the cookie is derived from one.
-- Session cookies omit `Secure` so plain-HTTP LAN play works. If you expose this beyond a trusted
-  network, serve over HTTPS and set `secure: true` in `auth.js`.
+- Session cookies are marked `Secure` whenever the sign-in arrived over HTTPS, so plain-HTTP LAN
+  play still works. Behind a reverse proxy set `TRUST_PROXY` (see `.env.example`) so the server can
+  tell; `COOKIE_SECURE=true` forces it.
+- Wrong passwords are rate-limited per address (8 per 15 minutes) and per IP (30), and the routes
+  that send codes or check secrets have a per-IP ceiling (`ratelimit.js`). Password hashing runs off
+  the main thread, so sign-ins never stall live games.
+- A generated first administrator password is written to `.admin-password` (mode 600), not to the
+  log. Delete that file once you have changed the password.
+- `npm test` runs the test suite (engines, shared video, tables, rate limits). It uses fake sockets
+  and never touches the database.
 - Registration is domain-locked, but that only applies at sign-up: accounts created earlier under
   a different domain keep working. Remove them from the `users` table if that matters.

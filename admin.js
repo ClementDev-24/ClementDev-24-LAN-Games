@@ -12,6 +12,8 @@
 'use strict';
 
 const crypto = require('crypto');
+const fs = require('fs');
+const path = require('path');
 const db = require('./db');
 const mailer = require('./mailer');
 
@@ -69,7 +71,15 @@ async function inviteEmail(email, invitedByUser, req) {
  * create (or promote) the configured address. Without ADMIN_PASSWORD a strong
  * one is generated and printed once — it is never stored in plain text.
  */
+// Passwords that have appeared in documentation are as good as public.
+const KNOWN_SAMPLE_PASSWORDS = ['ChangeMe-Archon-2026!', 'change-me', 'changeme', 'admin', 'password'];
+const PASSWORD_FILE = path.join(__dirname, '.admin-password');
+
 async function ensureDefaultAdmin(hashPassword) {
+  if (KNOWN_SAMPLE_PASSWORDS.includes(String(process.env.ADMIN_PASSWORD || ''))) {
+    console.warn('[admin] ADMIN_PASSWORD in .env is a published sample. Change it, and change the '
+      + 'administrator password in Settings if that account already exists.');
+  }
   const existing = await db.countAdmins();
   if (existing > 0) return null;
 
@@ -87,7 +97,7 @@ async function ensureDefaultAdmin(hashPassword) {
   const generated = !process.env.ADMIN_PASSWORD;
   const password = process.env.ADMIN_PASSWORD || crypto.randomBytes(9).toString('base64url');
 
-  user = await db.createUser({ email, name, passwordHash: hashPassword(password) });
+  user = await db.createUser({ email, name, passwordHash: await hashPassword(password) });
   await db.setAdmin(user.id, true);
   await db.markVerified(user.id);           // the bootstrap account needs no email round trip
 
@@ -95,8 +105,16 @@ async function ensureDefaultAdmin(hashPassword) {
   console.log(' Default administrator created');
   console.log(`   email    : ${email}`);
   if (generated) {
-    console.log(`   password : ${password}`);
-    console.log('   ^ shown once. Sign in and change it in Settings.');
+    // Not printed: stdout usually ends up in server.log, which outlives the
+    // moment and is easy to share. A file only this user can read is safer.
+    try {
+      fs.writeFileSync(PASSWORD_FILE, password + '\n', { mode: 0o600 });
+      console.log(`   password : written to ${PASSWORD_FILE} (readable only by you)`);
+      console.log('   ^ sign in, change it in Settings, then delete that file.');
+    } catch (err) {
+      console.log(`   password : ${password}`);
+      console.log(`   (could not write ${PASSWORD_FILE}: ${err.message}) Change it in Settings now.`);
+    }
   } else {
     console.log('   password : (from ADMIN_PASSWORD in .env)');
   }

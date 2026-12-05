@@ -1,4 +1,29 @@
-node_modules/
+# ---------------------------------------------------------------- secrets
 .env
+.env.local
+# Generated first administrator password (see admin.js).
+.admin-password
+# Local demo logins.
+.demo-accounts
+# Local Spring profile: holds real database credentials.
+**/application-local.yml
+**/application-local.properties
+
+# ---------------------------------------------------------------- node
+node_modules/
 *.log
+
+# ---------------------------------------------------------------- java
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# ---------------------------------------------------------------- angular
+.angular/
+web/dist/
+
+# ---------------------------------------------------------------- runtime
 certs/
+# Game-state snapshots written by the file snapshot store (Phase 2).
+game-server/.state/
+# Live game snapshots written by snapshot.js.
+.state/

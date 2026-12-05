@@ -21,7 +21,20 @@
   var GAME_BLURB = {
     uno: 'UNO — 2 to 6 players. Match colour or number, and remember to call UNO on your second-to-last card.',
     ludo: 'Ludo — 2 to 4 players. Roll a 6 to leave the yard, capture opponents, and get all four tokens home.',
-    snakes: 'Snakes & Ladders — 2 to 4 players. First to land exactly on 100 wins.'
+    snakes: 'Snakes & Ladders — 2 to 4 players. First to land exactly on 100 wins.',
+    monopoly: 'Monopoly — 2 to 6 players. Buy streets, collect whole colour groups to double the rent, then build. Declining a property leaves it unowned, and a game that reaches round 60 is won by the richest estate.',
+    snake: 'Snake Arena — 2 to 6 players, all moving at once. Hit a wall or another snake and you are out; last one moving takes the round. First to three rounds.',
+    tanks: 'Tank Battle — 2 to 6 players, all moving at once. Three hits destroys a tank and shells bounce once. First to five kills, or the most after four minutes.',
+    race: 'Circuit Race — 2 to 6 players. Pick a circuit. Cars slide if you turn in too fast, bump each other, and have a nitro tank on space. Leaving the tarmac slows you to a crawl.',
+    bike: 'Bike Race — 2 to 6 players on the same circuits. Bikes launch harder and turn sharper than cars but have less grip, so they slide wide. Nitro on space.',
+    drag: 'Drag Race — 2 to 6 players, three heats over a quarter-mile. One button: launch on green, then change up each time the needle is in the green band.',
+    trails: 'Trail Bikes — 2 to 6 players, all moving at once. Every bike leaves a wall behind it; hit one and you are out. Hold space to boost. First to three rounds.',
+    pool: 'Pocket Pool — 2 to 4 players taking turns. Every ball you pot is a point and another shot; potting the cue ball costs a point.',
+    carrom: 'Carrom — 2 to 4 players taking turns. Flick the striker from your line to pocket coins: black 1, white 2, the queen 5 once covered. Pocketing the striker costs a point.',
+    draw: 'Draw & Guess — 2 to 10 players. One person draws a word while everyone else types guesses; the faster the guess, the more it scores.',
+    quiz: 'Quiz — 2 to 12 players. Ten questions, 15 seconds each, everyone answers at once. Faster right answers score more.',
+    anagram: 'Anagram Race — 2 to 10 players. Eight scrambled words; the first to unscramble each one scores most.',
+    hangman: 'Hangman — 2 to 8 players taking turns to guess letters. Five words; six wrong guesses loses a word.'
   };
 
   // ------------------------------------------------------------ game picker
@@ -35,13 +48,15 @@
       $('createForm').classList.toggle('hidden', !isChess);
       $('tableForm').classList.toggle('hidden', isChess);
       if (!isChess) $('tableRules').textContent = GAME_BLURB[currentGame] || '';
+      $('trackField').classList.toggle('hidden', currentGame !== 'race' && currentGame !== 'bike');
       renderLobby();
     });
   });
 
   $('tableForm').addEventListener('submit', function (e) {
     e.preventDefault();
-    socket.emit('table:create', { game: currentGame, name: $('tableName').value }, function (res) {
+    var options = (currentGame === 'race' || currentGame === 'bike') ? { track: $('trackPick').value } : null;
+    socket.emit('table:create', { game: currentGame, name: $('tableName').value, options: options }, function (res) {
       if (res && res.ok) location.href = '/table.html#/t/' + res.id;
       else toast((res && res.error) || 'Could not open the table.');
     });
@@ -97,6 +112,12 @@
     return el;
   }
 
+  /** The picked game's name, as its tab shows it. */
+  function activeName() {
+    var tab = document.querySelector('.game-tab.is-active .gt-name');
+    return tab ? tab.textContent : 'game';
+  }
+
   function renderLobby() {
     var box = $('gamesList');
     if (!box) return;
@@ -148,8 +169,7 @@
       p.className = 'empty';
       p.textContent = showChess
         ? 'No chess games yet. Create the first one.'
-        : 'No ' + (currentGame === 'snakes' ? 'Snakes & Ladders' : currentGame.toUpperCase()) +
-          ' tables open. Start one on the left.';
+        : 'No ' + activeName() + ' tables open. Start one on the left.';
       box.appendChild(p);
       return;
     }
@@ -178,6 +198,43 @@
 
   var STATUS_LABEL = { playing: 'playing', watching: 'watching', idle: 'online' };
 
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+
+  function fmtLastSeen(iso) {
+    if (!iso) return 'offline';
+    var then = new Date(iso), now = new Date();
+    var diffMs = now - then;
+    if (diffMs < 60000) return 'last seen just now';
+    if (diffMs < 3600000) return 'last seen ' + Math.floor(diffMs / 60000) + 'm ago';
+    if (sameDay(then, now)) {
+      return 'last seen at ' + then.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+    var yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (sameDay(then, yesterday)) return 'last seen yesterday';
+    return 'last seen ' + then.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  }
+
+  function dayLabel(d) {
+    var now = new Date();
+    if (sameDay(d, now)) return 'Today';
+    var yesterday = new Date(now);
+    yesterday.setDate(yesterday.getDate() - 1);
+    if (sameDay(d, yesterday)) return 'Yesterday';
+    var opts = { month: 'long', day: 'numeric' };
+    if (d.getFullYear() !== now.getFullYear()) opts.year = 'numeric';
+    return d.toLocaleDateString([], opts);
+  }
+
+  function inviteToGame(person) {
+    socket.emit('game:invite', { toUserId: person.id }, function (res) {
+      if (!res || !res.ok) return toast((res && res.error) || 'Could not send the invite.');
+      toast('Invite sent to ' + person.name + '.');
+    });
+  }
+
   function renderPeople() {
     var box = $('peopleList');
     if (!box) return;
@@ -199,6 +256,9 @@
 
     sorted.forEach(function (person) {
       var pres = onlineById[person.id];
+      var wrap = document.createElement('div');
+      wrap.className = 'person-row';
+
       var row = document.createElement('button');
       row.type = 'button';
       row.className = 'person' + (pres ? ' is-online' : '');
@@ -214,7 +274,7 @@
       status.className = 'person-status';
       status.textContent = pres
         ? (pres.status === 'idle' ? 'online' : STATUS_LABEL[pres.status] + (pres.detail ? ' ' + pres.detail : ''))
-        : 'offline';
+        : fmtLastSeen(person.lastSeen);
 
       row.appendChild(dot);
       row.appendChild(name);
@@ -228,7 +288,22 @@
       }
 
       row.addEventListener('click', function () { openDm(person); });
-      box.appendChild(row);
+      wrap.appendChild(row);
+
+      if (pres) {
+        var invite = document.createElement('button');
+        invite.type = 'button';
+        invite.className = 'person-invite';
+        invite.title = 'Invite ' + person.name + ' to your game';
+        invite.textContent = 'Invite';
+        invite.addEventListener('click', function (e) {
+          e.stopPropagation();
+          inviteToGame(person);
+        });
+        wrap.appendChild(invite);
+      }
+
+      box.appendChild(wrap);
     });
   }
 
@@ -258,7 +333,7 @@
     var pres = onlineById[dmWith.id];
     $('dmStatus').textContent = pres
       ? (pres.status === 'idle' ? 'online' : STATUS_LABEL[pres.status] + (pres.detail ? ' ' + pres.detail : ''))
-      : 'offline';
+      : fmtLastSeen(dmWith.lastSeen);
     $('dmStatus').className = 'dm-status ' + (pres ? 'st-' + pres.status : 'st-offline');
   }
 
@@ -272,7 +347,16 @@
       log.appendChild(p);
       return;
     }
+    var lastDay = null;
     dmMessages.forEach(function (m) {
+      var when = new Date(m.created_at || m.at);
+      if (!lastDay || !sameDay(when, lastDay)) {
+        var sep = document.createElement('div');
+        sep.className = 'day-sep';
+        sep.textContent = dayLabel(when);
+        log.appendChild(sep);
+        lastDay = when;
+      }
       var mine = me && (m.sender_id === me.id || m.from === me.id);
       var row = document.createElement('div');
       row.className = 'dm-msg' + (mine ? ' mine' : '');
@@ -281,7 +365,7 @@
       body.textContent = m.body;
       var time = document.createElement('span');
       time.className = 'dm-time';
-      time.textContent = new Date(m.created_at || m.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      time.textContent = when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       row.appendChild(body);
       row.appendChild(time);
       log.appendChild(row);

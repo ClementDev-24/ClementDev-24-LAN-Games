@@ -1,0 +1,15 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- The Angular dev server on :4200. Its proxy.conf.json forwards /api and
+       /saml2 to the identity service and /socket.io to the game server, so the
+       browser sees a single origin without any reverse proxy installed. -->
+  <configuration default="false" name="Web" type="js.build_tools.npm" nameIsGenerated="false">
+    <package-json value="$PROJECT_DIR$/web/package.json" />
+    <command value="run" />
+    <scripts>
+      <script value="start" />
+    </scripts>
+    <node-interpreter value="project" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>

@@ -24,9 +24,12 @@
 
   function adoptSettings(s) {
     settings = ChessThemes.apply(document.body, s);
+    // The account's colour theme wins over whatever this browser had.
+    if (settings.uiTheme && window.ArchonTheme) ArchonTheme.set(settings.uiTheme, false);
     localStorage.setItem('chess_settings', JSON.stringify(settings));
     if (window.Sfx) Sfx.setEnabled(settings.sounds);
     updateSoundButton();
+    if (window.Chess3D && Chess3D.active()) Chess3D.themeChanged();
     if (game) renderBoard();
   }
 
@@ -110,6 +113,7 @@
   socket.on('lobby:list', renderLobby);
   socket.on('game:state', function (view) {
     game = view;
+    game.receivedAt = Date.now();     // the away timers below count from here
     if (viewPly !== null && viewPly > game.history.length) viewPly = null;
     renderGame();
   });
@@ -234,6 +238,19 @@
   // ---------------------------------------------------------- game UI
   $('flipBtn').addEventListener('click', function () { flipped = !flipped; renderBoard(); });
 
+  $('viewBtn').addEventListener('click', function () {
+    if (window.PiP && PiP.isOpen()) return toast('Close the floating window to use the 3D board.');
+    view3d = !view3d;
+    localStorage.setItem('chess_view3d', view3d ? '1' : '0');
+    renderBoard();
+  });
+
+  /* chess3d.js is a module, so it finishes loading after this script runs.
+     Re-render once it is ready so the first paint is not stuck in 2D. */
+  window.addEventListener('chess3d-ready', function () {
+    if (game) renderBoard(); else updateViewButton();
+  });
+
   // ------------------------------------------------------- move history nav
   // Browsing the past is purely a local view — the server's game state (and
   // your ability to move) is untouched until you jump back to Live.
@@ -333,6 +350,11 @@
     socket.emit('game:draw', { action: offeredToMe ? 'accept' : 'offer' });
   });
   $('rematchBtn').addEventListener('click', function () { socket.emit('game:rematch'); });
+  $('claimBtn').addEventListener('click', function () {
+    socket.emit('game:claim', null, function (res) {
+      if (res && !res.ok) toast(res.error || 'Could not claim the win.');
+    });
+  });
 
   $('gameCode').addEventListener('click', function () {
     var url = location.origin + '/#/g/' + game.id;
@@ -416,16 +438,81 @@
     return 'Draw';
   }
 
+  // ---------------------------------------------------------- 3D board
+  /* The 3D board is a view layer over exactly the same state the flat board
+     reads, so it can be switched at any time — including mid-game. It is the
+     default where WebGL works; everything falls back to the DOM board. */
+  var view3d = localStorage.getItem('chess_view3d') !== '0';
+
+  function can3d() {
+    // Picture-in-Picture moves the board into another document, which would
+    // orphan the WebGL context, so the flat board takes over while it is open.
+    return !!(window.Chess3D && Chess3D.ready()) && !(window.PiP && PiP.isOpen());
+  }
+
+  function updateViewButton() {
+    var btn = $('viewBtn');
+    if (!btn) return;
+    if (!(window.Chess3D && Chess3D.ready())) {
+      btn.classList.add('hidden');
+      return;
+    }
+    btn.classList.remove('hidden');
+    var on = Chess3D.active();
+    btn.textContent = on ? '\u25A6 2D' : '\u265F 3D';
+    btn.title = on ? 'Switch to the flat board' : 'Switch to the 3D board';
+    btn.disabled = !!(window.PiP && PiP.isOpen());
+  }
+
+  /** Mount or unmount the 3D stage so it matches the current preference. */
+  function syncBoardMode() {
+    var host = $('board3d');
+    var flat = $('board');
+    if (!host || !flat) return;
+
+    if (view3d && can3d()) {
+      if (!Chess3D.active() && !Chess3D.mount(host, onSquare)) {
+        view3d = false;           // WebGL refused after all
+        return syncBoardMode();
+      }
+      flat.classList.add('hidden');
+      host.classList.remove('hidden');
+    } else {
+      if (window.Chess3D && Chess3D.active()) Chess3D.unmount();
+      host.classList.add('hidden');
+      flat.classList.remove('hidden');
+    }
+    updateViewButton();
+  }
+
   // ------------------------------------------------------------- board
   function renderBoard() {
-    var board = $('board');
-    board.textContent = '';
     if (!game) return;
 
     var live = viewPly === null;
     var ply = currentViewPly();
     var boardArr = live ? game.board : boardAt(ply);
     var lastMove = live ? game.lastMove : lastMoveAt(ply);
+
+    syncBoardMode();
+    if (window.Chess3D && Chess3D.active()) {
+      Chess3D.update({
+        board: boardArr,
+        moveMap: game.moveMap || {},
+        lastMove: lastMove,
+        check: game.check,
+        turn: game.turn,
+        phase: game.phase,
+        selected: live ? selected : null,
+        flipped: flipped,
+        myRole: myRole,
+        live: live
+      });
+      return;
+    }
+
+    var board = $('board');
+    board.textContent = '';
 
     var order = [];
     for (var i = 0; i < 64; i++) order.push(i);
@@ -514,7 +601,7 @@
     choices.className = 'choices';
     ['q', 'r', 'b', 'n'].forEach(function (p) {
       var b = document.createElement('button');
-      b.textContent = GLYPH[myRole + p];
+      b.appendChild(ChessThemes.pieceEl(myRole + p));
       b.title = { q: 'Queen', r: 'Rook', b: 'Bishop', n: 'Knight' }[p];
       b.addEventListener('click', function () {
         socket.emit('game:move', { from: from, to: to, promotion: p });
@@ -539,13 +626,13 @@
     game.board.forEach(function (p) {
       if (p && p[0] === opp && alive[p[1]] !== undefined) alive[p[1]]++;
     });
-    var glyphs = '', score = 0;
+    var pieces = [], score = 0;
     ['q', 'r', 'b', 'n', 'p'].forEach(function (t) {
       var n = start[t] - alive[t];
-      for (var i = 0; i < n; i++) glyphs += GLYPH[opp + t];
+      for (var i = 0; i < n; i++) pieces.push(opp + t);
       score += n * VALUE[t];
     });
-    return { glyphs: glyphs, score: score };
+    return { pieces: pieces, score: score };
   }
 
   function renderStrips() {
@@ -570,13 +657,19 @@
 
     var side = document.createElement('span');
     side.className = 'ps-edge';
-    side.textContent = (colour === 'w' ? '♔ White' : '♚ Black') + (colour === myRole ? ' (you)' : '');
+    side.textContent = (colour === 'w' ? 'White' : 'Black') + (colour === myRole ? ' (you)' : '');
 
     var cap = capturedBy(colour);
     var capEl = document.createElement('span');
     capEl.className = 'ps-captured';
     var oppScore = capturedBy(colour === 'w' ? 'b' : 'w').score;
-    capEl.textContent = cap.glyphs + (cap.score > oppScore ? ' +' + (cap.score - oppScore) : '');
+    cap.pieces.forEach(function (code) { capEl.appendChild(ChessThemes.pieceEl(code)); });
+    if (cap.score > oppScore) {
+      var lead = document.createElement('span');
+      lead.className = 'ps-lead';
+      lead.textContent = '+' + (cap.score - oppScore);
+      capEl.appendChild(lead);
+    }
 
     left.appendChild(dot);
     left.appendChild(name);
@@ -699,6 +792,27 @@
       $('rematchBtn').disabled = !!game.rematch[myRole];
     }
     $('chatInput').disabled = false;
+    renderClaim(playing && live);
+  }
+
+  /* The opponent dropped out. After a minute away the win can be claimed;
+   * until then the button counts down so nobody wonders why it is grey. */
+  var claimTimer = null;
+  function renderClaim(eligible) {
+    clearTimeout(claimTimer);
+    var btn = $('claimBtn');
+    var opp = eligible ? game.players[myRole === 'w' ? 'b' : 'w'] : null;
+    if (!opp || opp.connected || opp.awayFor == null) { btn.classList.add('hidden'); return; }
+    var left = (game.abandonMs || 60000) - opp.awayFor - (Date.now() - (game.receivedAt || Date.now()));
+    btn.classList.remove('hidden');
+    if (left > 0) {
+      btn.disabled = true;
+      btn.textContent = 'Claim win in ' + Math.ceil(left / 1000) + 's';
+      claimTimer = setTimeout(function () { if (game) renderClaim(game.phase === 'active'); }, 1000);
+    } else {
+      btn.disabled = false;
+      btn.textContent = 'Claim win (' + opp.name + ' left)';
+    }
   }
 
   function renderOverlay() {

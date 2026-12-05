@@ -1,0 +1,54 @@
+# Production edge. This is what makes everything one origin, which in turn is
+# what lets the session cookie be Secure, removes CORS entirely, lets the
+# WebAuthn RP ID be pinned to a real hostname, and stops invite links having to
+# trust the Host header.
+#
+# In development none of this runs: the Angular dev server proxies instead.
+
+{
+	email {$ACME_EMAIL:admin@platform3solutions.com}
+}
+
+{$ARCHON_DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# Realtime: socket.io, including the WebSocket upgrade.
+	handle /socket.io/* {
+		reverse_proxy game-server:3000
+	}
+
+	# Identity owns authentication, administration, scoreboards and SSO.
+	handle /api/* {
+		reverse_proxy identity:8080
+	}
+	handle /saml2/* {
+		reverse_proxy identity:8080
+	}
+	handle /login/saml2/* {
+		reverse_proxy identity:8080
+	}
+	handle /.well-known/jwks.json {
+		reverse_proxy identity:8080
+	}
+
+	# Health is useful to expose; the rest of actuator is not.
+	handle /actuator/health {
+		reverse_proxy identity:8080
+	}
+
+	# Everything else is the Angular bundle. try_files sends unknown paths to
+	# index.html so client-side routes survive a refresh.
+	handle {
+		root * /srv/web
+		try_files {path} /index.html
+		file_server
+	}
+}

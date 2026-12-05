@@ -1,0 +1,13 @@
+# Copy to application-local.yml and fill in. That file is gitignored.
+#
+# Activated by SPRING_PROFILES_ACTIVE=local, which the committed run
+# configuration .run/Identity.run.xml sets for you.
+#
+# Given as separate parts rather than one URL because a password containing an
+# "@" silently breaks URL parsing - which the project's existing DATABASE_URL
+# does in fact contain.
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/chess
+    username: your_db_user
+    password: "your_db_password"

@@ -1,0 +1,11 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- Starts the whole stack from one Run button. Requires nothing but a local
+       PostgreSQL: Redis, Keycloak, Caddy and Docker are all optional. -->
+  <configuration default="false" name="Archon (all)" type="CompoundRunConfigurationType"
+                 nameIsGenerated="false">
+    <toRun name="Identity" type="SpringBootApplicationConfigurationType" />
+    <toRun name="Game Server" type="NodeJSConfigurationType" />
+    <toRun name="Web" type="js.build_tools.npm" />
+    <method v="2" />
+  </configuration>
+</component>

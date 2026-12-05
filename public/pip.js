@@ -25,6 +25,11 @@ var PiP = (function () {
       document.querySelectorAll('link[rel="stylesheet"], style'),
       function (node) { target.document.head.appendChild(node.cloneNode(true)); }
     );
+    // The interface colour theme lives on <html>; the floating window is a
+    // separate document and starts without it.
+    if (document.documentElement.dataset.uiTheme) {
+      target.document.documentElement.dataset.uiTheme = document.documentElement.dataset.uiTheme;
+    }
     // Themes are driven by data attributes on <body>, so carry those across.
     ['pieceTheme', 'boardTheme', 'coords', 'hints'].forEach(function (key) {
       if (document.body.dataset[key] !== undefined) {

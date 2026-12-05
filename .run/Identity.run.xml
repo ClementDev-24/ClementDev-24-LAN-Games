@@ -1,0 +1,19 @@
+<component name="ProjectRunConfigurationManager">
+  <!-- The identity service. Activates the "local" Spring profile, which reads
+       identity/src/main/resources/application-local.yml (gitignored) for the
+       database credentials.
+
+       The JDK is pinned: the default `java` on PATH here is 17, while the
+       project targets 21. Without this the run would fail confusingly. -->
+  <configuration default="false" name="Identity" type="SpringBootApplicationConfigurationType"
+                 factoryName="Spring Boot" nameIsGenerated="false">
+    <module name="archon-identity" />
+    <option name="SPRING_BOOT_MAIN_CLASS" value="com.platform3.archon.identity.ArchonIdentityApplication" />
+    <option name="ACTIVE_PROFILES" value="local" />
+    <option name="ALTERNATIVE_JRE_PATH" value="/usr/lib/jvm/java-21-openjdk-amd64" />
+    <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+    <method v="2">
+      <option name="Make" enabled="true" />
+    </method>
+  </configuration>
+</component>

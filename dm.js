@@ -24,7 +24,10 @@ function attach(io, socket) {
       unread.forEach((r) => { unreadBy[r.sender_id] = r.n; });
       const people = users
         .filter((u) => u.id !== me.id)
-        .map((u) => ({ id: u.id, name: u.name, rating: u.rating, unread: unreadBy[u.id] || 0 }));
+        .map((u) => ({
+          id: u.id, name: u.name, rating: u.rating, unread: unreadBy[u.id] || 0,
+          lastSeen: u.last_seen_at
+        }));
       if (typeof ack === 'function') ack({ ok: true, people });
     } catch (err) {
       console.error('[dm] people:', err.message);

@@ -1,0 +1,13 @@
+# The Node game server. Phase 2 moves the sources into game-server/ and adds a
+# TypeScript build step; until then this packages the server at the repo root.
+FROM node:22-slim
+RUN useradd --system --create-home --uid 10002 archon
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+COPY server.js db.js auth.js admin.js tables.js rtc.js presence.js dm.js mailer.js tls.js ./
+COPY games ./games
+COPY public ./public
+USER archon
+EXPOSE 3000
+CMD ["node", "server.js"]

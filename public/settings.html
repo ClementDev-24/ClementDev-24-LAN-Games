@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Settings · Archon Gaming</title>
+<script src="ui-theme.js"></script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><text y='26' font-size='26'>&#9822;</text></svg>">
@@ -27,13 +28,19 @@
 <main class="view settings-view">
 
   <section class="panel">
-    <h2>Piece set</h2>
-    <p class="hint">Pick how the coins look on your board. This is yours alone — opponents keep their own choice.</p>
+    <h2>Colour theme</h2>
+    <p class="hint">Recolours every page, and the 3D tables with it. Saved to your account, so it follows you to other devices.</p>
+    <div id="uiThemes" class="ui-theme-grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Chess pieces</h2>
+    <p class="hint">How the pieces look on your board. This is yours alone — your opponent keeps their own choice.</p>
     <div id="pieceThemes" class="theme-grid"></div>
   </section>
 
   <section class="panel">
-    <h2>Board colours</h2>
+    <h2>Chess board</h2>
     <div id="boardThemes" class="theme-grid"></div>
   </section>
 
@@ -94,5 +101,6 @@
 <script src="voice.js"></script>
 <script src="dm-notify.js"></script>
 <script src="dm-panel.js"></script>
+<script src="ytbox.js"></script>
 </body>
 </html>

@@ -1,0 +1,115 @@
+# A production-shaped run of the whole stack on one machine, and what CI builds.
+#
+# This is an ALTERNATIVE to running natively, never a prerequisite. The native
+# path (see docs/runbook.md) needs only a local PostgreSQL.
+#
+#   docker compose -f deploy/docker-compose.yml up --build
+#
+# Keycloak is behind a profile, so it stays out of the way unless asked for:
+#
+#   docker compose -f deploy/docker-compose.yml --profile saml up --build
+
+name: archon
+
+services:
+  postgres:
+    image: postgres:14
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-chess}
+      POSTGRES_USER: ${POSTGRES_USER:-archon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-archon} -d ${POSTGRES_DB:-chess}']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ['redis-server', '--save', '60', '1', '--appendonly', 'no']
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  identity:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.identity
+    environment:
+      ARCHON_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-chess}
+      ARCHON_DB_USER: ${POSTGRES_USER:-archon}
+      ARCHON_DB_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      IDENTITY_PORT: 8080
+      # Unset means SAML is simply not installed - see Phase 1.
+      SAML_IDP_METADATA: ${SAML_IDP_METADATA:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'sh', '-c', 'exec 3<>/dev/tcp/127.0.0.1/8080']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  game-server:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.game-server
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-archon}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-chess}
+      REDIS_URL: redis://redis:6379
+      PORT: 3000
+      # TLS is terminated at the edge, so the app itself serves plain HTTP.
+      ENABLE_HTTPS: 'false'
+      FORCE_HTTPS: 'false'
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
+      REQUIRE_INVITE: ${REQUIRE_INVITE:-true}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      identity:
+        condition: service_started
+    restart: unless-stopped
+
+  edge:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+    environment:
+      ARCHON_DOMAIN: ${ARCHON_DOMAIN:-localhost}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@platform3solutions.com}
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+    depends_on:
+      - identity
+      - game-server
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.0
+    profiles: ['saml']
+    command: ['start-dev', '--http-port=8081']
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_PASSWORD:?set KEYCLOAK_PASSWORD}
+    ports:
+      - '8081:8081'
+
+volumes:
+  pgdata:
+  redisdata:
+  caddydata:
+  caddyconfig:
