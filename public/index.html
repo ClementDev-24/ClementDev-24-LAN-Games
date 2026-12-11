@@ -40,6 +40,7 @@
          own materials: the chess tile reads --light-sq / --dark-sq, so it
          follows whichever board colours you chose in settings. -->
     <div class="game-picker" id="gamePicker">
+      <p class="gp-label">Classics</p>
       <button type="button" class="game-tab is-active" data-game="chess">
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
           <rect x="3" y="26" width="7" height="5" fill="var(--light-sq)"/>
@@ -100,6 +101,210 @@
         </svg></span>
         <span class="gt-name">Monopoly</span>
       </button>
+      <p class="gp-label">Board, dice and cards</p>
+      <button type="button" class="game-tab" data-game="checkers">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g fill="#9a6240"><rect x="2" y="2" width="7" height="7"/><rect x="16" y="2" width="7" height="7"/>
+            <rect x="9" y="9" width="7" height="7"/><rect x="23" y="9" width="7" height="7"/></g>
+          <g stroke="#2a2318" stroke-width="1.1">
+            <ellipse cx="13" cy="24" rx="8" ry="4.6" fill="#d8443c"/>
+            <ellipse cx="13" cy="21" rx="8" ry="4.6" fill="#e86a60"/>
+            <ellipse cx="24" cy="24" rx="6" ry="3.4" fill="#2f3340"/>
+          </g>
+        </svg></span>
+        <span class="gt-name">Draughts</span>
+      </button>
+      <button type="button" class="game-tab" data-game="reversi">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#1f6b43"/>
+          <g stroke="#2a2318" stroke-width="1">
+            <circle cx="11" cy="11" r="5.6" fill="#22252d"/>
+            <circle cx="21" cy="21" r="5.6" fill="#fbf7ec"/>
+            <circle cx="21" cy="11" r="5.6" fill="#fbf7ec"/>
+            <circle cx="11" cy="21" r="5.6" fill="#22252d"/>
+          </g>
+        </svg></span>
+        <span class="gt-name">Reversi</span>
+      </button>
+      <button type="button" class="game-tab" data-game="connect4">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="6" width="28" height="24" rx="3" fill="#2f5fae"/>
+          <g fill="#13213a"><circle cx="9" cy="13" r="3.4"/><circle cx="16" cy="13" r="3.4"/><circle cx="23" cy="13" r="3.4"/>
+            <circle cx="9" cy="23" r="3.4"/><circle cx="16" cy="23" r="3.4"/><circle cx="23" cy="23" r="3.4"/></g>
+          <circle cx="9" cy="23" r="3.4" fill="#e8b020"/><circle cx="16" cy="23" r="3.4" fill="#d8443c"/>
+          <circle cx="16" cy="3.6" r="3.4" fill="#e8b020"/>
+        </svg></span>
+        <span class="gt-name">Connect 4</span>
+      </button>
+      <button type="button" class="game-tab" data-game="dots">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="5" y="5" width="11" height="11" fill="#d8443c" opacity=".35"/>
+          <g stroke="#d8443c" stroke-width="2.4" stroke-linecap="round">
+            <path d="M5 5h11M5 16h11M5 5v11M16 5v11"/></g>
+          <g stroke="currentColor" stroke-width="2.4" stroke-linecap="round" opacity=".55">
+            <path d="M16 27h11M27 16v11"/></g>
+          <g fill="currentColor"><circle cx="5" cy="5" r="2.4"/><circle cx="16" cy="5" r="2.4"/><circle cx="27" cy="5" r="2.4"/>
+            <circle cx="5" cy="16" r="2.4"/><circle cx="16" cy="16" r="2.4"/><circle cx="27" cy="16" r="2.4"/>
+            <circle cx="5" cy="27" r="2.4"/><circle cx="16" cy="27" r="2.4"/><circle cx="27" cy="27" r="2.4"/></g>
+        </svg></span>
+        <span class="gt-name">Dots</span>
+      </button>
+      <button type="button" class="game-tab" data-game="mancala">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="1" y="8" width="30" height="16" rx="6" fill="#8a5a3b"/>
+          <g fill="#6b4327"><ellipse cx="11" cy="16" rx="5" ry="5.4"/><ellipse cx="21" cy="16" rx="5" ry="5.4"/>
+            <rect x="26" y="11" width="4" height="10" rx="2"/></g>
+          <g fill="#f3e2b8"><circle cx="9.6" cy="15" r="1.7"/><circle cx="12.4" cy="17" r="1.7"/><circle cx="11" cy="13.4" r="1.7"/>
+            <circle cx="20" cy="16" r="1.7"/><circle cx="22.4" cy="14.4" r="1.7"/>
+            <circle cx="28" cy="13.6" r="1.5"/><circle cx="28" cy="17.4" r="1.5"/></g>
+        </svg></span>
+        <span class="gt-name">Mancala</span>
+      </button>
+      <button type="button" class="game-tab" data-game="morris">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g fill="none" stroke="#6b4a2a" stroke-width="1.6">
+            <rect x="3" y="3" width="26" height="26"/><rect x="8" y="8" width="16" height="16"/>
+            <rect x="13" y="13" width="6" height="6"/>
+            <path d="M16 3v10M16 19v10M3 16h10M19 16h10"/></g>
+          <g stroke="#2a2318" stroke-width="1">
+            <circle cx="3" cy="3" r="3.4" fill="#d8443c"/><circle cx="29" cy="3" r="3.4" fill="#2f3340"/>
+            <circle cx="16" cy="16" r="0"/><circle cx="3" cy="29" r="3.4" fill="#2f3340"/>
+            <circle cx="29" cy="29" r="3.4" fill="#d8443c"/><circle cx="16" cy="8" r="3.4" fill="#d8443c"/></g>
+        </svg></span>
+        <span class="gt-name">Morris</span>
+      </button>
+      <button type="button" class="game-tab" data-game="battleship">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#123a5c"/>
+          <g stroke="#1d5c8c" stroke-width="1" opacity=".9">
+            <path d="M9 2v28M16 2v28M23 2v28M2 9h28M2 16h28M2 23h28"/></g>
+          <path d="M5 21h17l-3 5H8z" fill="#6b7a88" stroke="#2a2318" stroke-width="1"/>
+          <path d="M12 21v-6h4v6" fill="#9fb0bf" stroke="#2a2318" stroke-width="1"/>
+          <circle cx="24" cy="10" r="3.2" fill="#e0453a"/>
+        </svg></span>
+        <span class="gt-name">Battleship</span>
+      </button>
+      <button type="button" class="game-tab" data-game="yahtzee">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="3" y="3" width="19" height="19" rx="4" fill="#fdfaf2" stroke="#2a2318" stroke-width="1.4"/>
+          <g fill="#2a2318"><circle cx="8.5" cy="8.5" r="2"/><circle cx="16.5" cy="8.5" r="2"/>
+            <circle cx="12.5" cy="12.5" r="2"/><circle cx="8.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/></g>
+          <rect x="17" y="17" width="12" height="12" rx="3" fill="#d8443c" stroke="#2a2318" stroke-width="1.4"/>
+          <g fill="#fdfaf2"><circle cx="20.5" cy="20.5" r="1.5"/><circle cx="25.5" cy="25.5" r="1.5"/><circle cx="23" cy="23" r="1.5"/></g>
+        </svg></span>
+        <span class="gt-name">Dice Royale</span>
+      </button>
+      <button type="button" class="game-tab" data-game="hearts">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g transform="rotate(-8 16 16)">
+            <rect x="5" y="4" width="17" height="24" rx="2.4" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/>
+          </g>
+          <g transform="rotate(10 20 16)">
+            <rect x="12" y="4" width="17" height="24" rx="2.4" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/>
+            <path d="M20.5 22c-4-3-6.5-5.2-6.5-7.8a3.3 3.3 0 0 1 6.5-1.1 3.3 3.3 0 0 1 6.5 1.1c0 2.6-2.5 4.8-6.5 7.8z" fill="#d8443c"/>
+          </g>
+        </svg></span>
+        <span class="gt-name">Hearts</span>
+      </button>
+      <button type="button" class="game-tab" data-game="bluff">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g transform="rotate(-12 14 18)">
+            <rect x="4" y="7" width="16" height="22" rx="2.4" fill="#2f5fae" stroke="#2a2318" stroke-width="1"/>
+            <rect x="6.6" y="9.6" width="10.8" height="16.8" rx="1.4" fill="#6f93cf"/>
+          </g>
+          <g transform="rotate(12 20 18)">
+            <rect x="13" y="5" width="16" height="22" rx="2.4" fill="#2f5fae" stroke="#2a2318" stroke-width="1"/>
+            <text x="21" y="21" text-anchor="middle" font-size="15" font-weight="800" fill="#fbf8f0">?</text>
+          </g>
+        </svg></span>
+        <span class="gt-name">Bluff</span>
+      </button>
+      <button type="button" class="game-tab" data-game="memory">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g stroke="#2a2318" stroke-width="1.1">
+            <rect x="2" y="2" width="13" height="13" rx="2.4" fill="#2f7fd6"/>
+            <rect x="17" y="2" width="13" height="13" rx="2.4" fill="#2f7fd6"/>
+            <rect x="2" y="17" width="13" height="13" rx="2.4" fill="#fbf8f0"/>
+            <rect x="17" y="17" width="13" height="13" rx="2.4" fill="#fbf8f0"/></g>
+          <text x="8.5" y="28" text-anchor="middle" font-size="12">🍋</text>
+          <text x="23.5" y="28" text-anchor="middle" font-size="12">🍋</text>
+        </svg></span>
+        <span class="gt-name">Memory</span>
+      </button>
+      <button type="button" class="game-tab" data-game="crazy8">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g transform="rotate(-10 14 17)"><rect x="4" y="5" width="16" height="23" rx="2.4" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/></g>
+          <g transform="rotate(8 19 16)"><rect x="12" y="4" width="16" height="23" rx="2.4" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/>
+            <text x="20" y="21" text-anchor="middle" font-size="14" font-weight="800" fill="#c62828">8</text></g>
+        </svg></span>
+        <span class="gt-name">Crazy 8s</span>
+      </button>
+      <button type="button" class="game-tab" data-game="spades">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="6" y="3" width="20" height="26" rx="3" fill="#fbf8f0" stroke="#2a2318" stroke-width="1.1"/>
+          <path d="M16 7c-3 4.5-7 6.6-7 10a3.6 3.6 0 0 0 6.2 2.4L14 25h4l-1.2-5.6A3.6 3.6 0 0 0 23 17c0-3.4-4-5.5-7-10z" fill="#1b1d24"/>
+        </svg></span>
+        <span class="gt-name">Spades</span>
+      </button>
+      <button type="button" class="game-tab" data-game="holdem">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g stroke="#2a2318" stroke-width="1">
+            <ellipse cx="11" cy="24" rx="8" ry="3.4" fill="#2f7fd6"/><ellipse cx="11" cy="21.6" rx="8" ry="3.4" fill="#e0453a"/>
+            <ellipse cx="11" cy="19.2" rx="8" ry="3.4" fill="#3aa655"/></g>
+          <g transform="rotate(12 22 13)"><rect x="15" y="3" width="13" height="18" rx="2" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/>
+            <text x="21.5" y="15.5" text-anchor="middle" font-size="10" font-weight="800" fill="#1b1d24">A</text></g>
+        </svg></span>
+        <span class="gt-name">Hold'em</span>
+      </button>
+      <button type="button" class="game-tab" data-game="gomoku">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#dcb172"/>
+          <g stroke="#7a5228" stroke-width=".9"><path d="M6 6h20M6 11h20M6 16h20M6 21h20M6 26h20M6 6v20M11 6v20M16 6v20M21 6v20M26 6v20"/></g>
+          <g stroke="#2a2318" stroke-width=".8"><circle cx="6" cy="26" r="2.4" fill="#1b1d24"/><circle cx="11" cy="21" r="2.4" fill="#1b1d24"/>
+            <circle cx="16" cy="16" r="2.4" fill="#1b1d24"/><circle cx="21" cy="11" r="2.4" fill="#1b1d24"/><circle cx="26" cy="6" r="2.4" fill="#1b1d24"/>
+            <circle cx="21" cy="21" r="2.4" fill="#fbf8f0"/><circle cx="16" cy="11" r="2.4" fill="#fbf8f0"/></g>
+        </svg></span>
+        <span class="gt-name">Gomoku</span>
+      </button>
+      <button type="button" class="game-tab" data-game="backgammon">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="3" width="28" height="26" rx="2" fill="#2f6b47" stroke="#5a3a22" stroke-width="2"/>
+          <g fill="#8e3b2e"><path d="M4 4l3 11 3-11zM16 28l3-11 3 11z"/></g><g fill="#c9a46a"><path d="M10 4l3 11 3-11zM22 28l3-11 3 11z"/></g>
+          <g stroke="#2a2318" stroke-width="1"><circle cx="7" cy="24" r="3" fill="#f4efe2"/><circle cx="25" cy="8" r="3" fill="#2b2f3a"/></g>
+        </svg></span>
+        <span class="gt-name">Backgammon</span>
+      </button>
+      <button type="button" class="game-tab" data-game="liars">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <path d="M7 4h14l3 16H4z" fill="#8a5a3b" stroke="#2a2318" stroke-width="1.1" transform="rotate(-14 14 12)"/>
+          <rect x="15" y="16" width="13" height="13" rx="3" fill="#fdfaf2" stroke="#2a2318" stroke-width="1.2"/>
+          <g fill="#2a2318"><circle cx="18.5" cy="19.5" r="1.4"/><circle cx="24.5" cy="25.5" r="1.4"/><circle cx="21.5" cy="22.5" r="1.4"/></g>
+        </svg></span>
+        <span class="gt-name">Liar's Dice</span>
+      </button>
+      <button type="button" class="game-tab" data-game="farkle">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g stroke="#2a2318" stroke-width="1.2">
+            <rect x="2" y="10" width="13" height="13" rx="3" fill="#fdfaf2" transform="rotate(-12 8 16)"/>
+            <rect x="17" y="12" width="13" height="13" rx="3" fill="#e8b020" transform="rotate(10 23 18)"/></g>
+          <g fill="#2a2318"><circle cx="8.5" cy="16.5" r="1.6" transform="rotate(-12 8 16)"/></g>
+          <g fill="#2a2318" transform="rotate(10 23 18)"><circle cx="20" cy="15" r="1.4"/><circle cx="26" cy="15" r="1.4"/><circle cx="23" cy="18.5" r="1.4"/><circle cx="20" cy="22" r="1.4"/><circle cx="26" cy="22" r="1.4"/></g>
+        </svg></span>
+        <span class="gt-name">Farkle</span>
+      </button>
+      <button type="button" class="game-tab" data-game="go">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <defs><radialGradient id="goB" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#6a6f7a"/><stop offset="1" stop-color="#121318"/></radialGradient>
+            <radialGradient id="goW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d6cfbd"/></radialGradient></defs>
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#d9ae66"/>
+          <path d="M3 9c8 2 18-2 26 0M3 20c9 2 17-3 26-1" stroke="#c4964f" stroke-width="1.2" fill="none"/>
+          <g stroke="#4a3418" stroke-width=".9"><path d="M7 7h18M7 13h18M7 19h18M7 25h18M7 7v18M13 7v18M19 7v18M25 7v18"/></g>
+          <circle cx="13" cy="13" r="3.6" fill="url(#goB)"/><circle cx="19" cy="19" r="3.6" fill="url(#goB)"/>
+          <circle cx="19" cy="13" r="3.6" fill="url(#goW)" stroke="#9c937f" stroke-width=".5"/><circle cx="13" cy="19" r="3.6" fill="url(#goW)" stroke="#9c937f" stroke-width=".5"/>
+        </svg></span>
+        <span class="gt-name">Go</span>
+      </button>
+      <p class="gp-label">Arcade and arenas</p>
       <button type="button" class="game-tab" data-game="snake">
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 24h10a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h12" fill="none" stroke="#1b1d24" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 24h10a4 4 0 0 0 0-8h-4a4 4 0 0 1 0-8h12" fill="none" stroke="#3aa655" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.4" cy="7" r="1.1" fill="#fff"/></svg></span>
         <span class="gt-name">Snake</span>
@@ -108,6 +313,133 @@
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><g stroke="#1b1d24" stroke-width="1.3" stroke-linejoin="round"><rect x="4" y="19" width="24" height="7" rx="3.5" fill="#4d5562"/><rect x="8" y="12" width="14" height="8" rx="2" fill="#e0453a"/><rect x="20" y="14" width="10" height="3.4" fill="#e0453a"/></g></svg></span>
         <span class="gt-name">Tanks</span>
       </button>
+      <button type="button" class="game-tab" data-game="pool">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="3" fill="#23875a" stroke="#6a4326" stroke-width="2.6"/><g stroke="#1b1d24" stroke-width="1"><circle cx="11" cy="16" r="3.2" fill="#fff"/><circle cx="19" cy="13.4" r="3.2" fill="#f2c318"/><circle cx="20.6" cy="19.4" r="3.2" fill="#d8402f"/></g></svg></span>
+        <span class="gt-name">Pool</span>
+      </button>
+      <button type="button" class="game-tab" data-game="carrom">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3" fill="#e8cf9e" stroke="#5a3a22" stroke-width="2.6"/><g fill="#17181c"><circle cx="7" cy="7" r="2"/><circle cx="25" cy="7" r="2"/><circle cx="7" cy="25" r="2"/><circle cx="25" cy="25" r="2"/></g><g stroke="#1b1d24" stroke-width="1"><circle cx="16" cy="14" r="3" fill="#d8402f"/><circle cx="12" cy="19" r="3" fill="#f6efdd"/><circle cx="20" cy="19" r="3" fill="#2c2c32"/></g></svg></span>
+        <span class="gt-name">Carrom</span>
+      </button>
+      <button type="button" class="game-tab" data-game="air">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="5" width="28" height="22" rx="3" fill="#eef3f8" stroke="#44516b" stroke-width="2"/>
+          <path d="M16 5v22" stroke="#c3d3e2" stroke-width="1.6"/>
+          <g stroke="#2a2318" stroke-width="1.1">
+            <circle cx="8" cy="16" r="4.6" fill="#d8443c"/><circle cx="8" cy="16" r="2" fill="#fbf8f0"/>
+            <circle cx="23" cy="12" r="4.6" fill="#2f7fd6"/><circle cx="23" cy="12" r="2" fill="#fbf8f0"/>
+            <circle cx="17.5" cy="21" r="2.8" fill="#2a2f3a"/></g>
+        </svg></span>
+        <span class="gt-name">Air Hockey</span>
+      </button>
+      <button type="button" class="game-tab" data-game="football">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="4" width="28" height="24" rx="3" fill="#2d7a3f"/>
+          <path d="M16 4v24" stroke="rgba(255,255,255,.7)" stroke-width="1.4"/>
+          <g stroke="#2a2318" stroke-width="1">
+            <rect x="4" y="18" width="10" height="6" rx="2" fill="#d8443c"/>
+            <rect x="19" y="7" width="10" height="6" rx="2" fill="#2f7fd6"/>
+            <circle cx="16" cy="16" r="4.4" fill="#fbf8f0"/></g>
+          <g stroke="#2a2318" stroke-width=".9"><path d="M16 12.4v3.6l3.2 2M16 16l-3.2 2"/></g>
+        </svg></span>
+        <span class="gt-name">Car Football</span>
+      </button>
+      <button type="button" class="game-tab" data-game="sumo">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <circle cx="16" cy="16" r="14" fill="#6b4a2a"/>
+          <circle cx="16" cy="16" r="11.6" fill="#d8b98a"/>
+          <g stroke="#2a2318" stroke-width="1.1">
+            <circle cx="11" cy="16" r="5.4" fill="#d8443c"/><circle cx="21.5" cy="16" r="5.4" fill="#2f7fd6"/></g>
+          <path d="M16 10.5v11" stroke="#fbf8f0" stroke-width="1.4" opacity=".8"/>
+        </svg></span>
+        <span class="gt-name">Sumo Push</span>
+      </button>
+      <button type="button" class="game-tab" data-game="paddle">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#141a26"/>
+          <g stroke="#2a2318" stroke-width=".9">
+            <rect x="3.5" y="10" width="3.4" height="12" rx="1.6" fill="#d8443c"/>
+            <rect x="25.1" y="8" width="3.4" height="12" rx="1.6" fill="#2f7fd6"/>
+            <rect x="12" y="3.5" width="12" height="3.4" rx="1.6" fill="#e8b020"/></g>
+          <circle cx="15" cy="18" r="3" fill="#fbf8f0"/>
+        </svg></span>
+        <span class="gt-name">Paddle</span>
+      </button>
+      <button type="button" class="game-tab" data-game="dogfight">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#080c18"/>
+          <g fill="#fbf8f0" opacity=".9"><circle cx="7" cy="7" r="1.1"/><circle cx="25" cy="6" r="1.4"/>
+            <circle cx="22" cy="25" r="1.1"/><circle cx="8" cy="22" r="1.4"/><circle cx="16" cy="4.6" r="1"/></g>
+          <path d="M26 16 12 9.5l3 6.5-3 6.5z" fill="#d8443c" stroke="#2a2318" stroke-width="1.1"/>
+          <path d="M11 16H5" stroke="#e8b020" stroke-width="2.2" stroke-linecap="round"/>
+        </svg></span>
+        <span class="gt-name">Dogfight</span>
+      </button>
+      <button type="button" class="game-tab" data-game="bomb">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#3f7a46"/>
+          <g fill="#9a6a3c" stroke="#7a5027" stroke-width="1">
+            <rect x="3.5" y="3.5" width="9" height="9" rx="1.6"/><rect x="19.5" y="19.5" width="9" height="9" rx="1.6"/></g>
+          <circle cx="16" cy="17" r="7" fill="#23262e" stroke="#2a2318" stroke-width="1"/>
+          <path d="M19 11.5c2-1.5 3.5-1 4.5.5" stroke="#d8a33c" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+          <circle cx="24.6" cy="11" r="2" fill="#e8b020"/>
+        </svg></span>
+        <span class="gt-name">Bomb Arena</span>
+      </button>
+      <button type="button" class="game-tab" data-game="splat">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#20242e"/>
+          <path d="M9 7c5-2 9 1 8 5s4 3 5 7-3 7-8 6-9-3-9-8 1-8 4-10z" fill="#e8b020"/>
+          <path d="M20 5c4 0 7 3 7 6s-3 4-5 2-4-3-3-5 0-3 1-3z" fill="#2f7fd6"/>
+          <circle cx="11" cy="24" r="3" fill="#d8443c"/>
+        </svg></span>
+        <span class="gt-name">Paint Splat</span>
+      </button>
+      <button type="button" class="game-tab" data-game="blocks">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#121624"/>
+          <g stroke="#0a0d16" stroke-width="1">
+            <rect x="6" y="20" width="5" height="5" fill="#3cc7d6"/><rect x="11" y="20" width="5" height="5" fill="#3cc7d6"/>
+            <rect x="16" y="20" width="5" height="5" fill="#3cc7d6"/><rect x="21" y="20" width="5" height="5" fill="#3cc7d6"/>
+            <rect x="16" y="15" width="5" height="5" fill="#9a55d4"/><rect x="11" y="15" width="5" height="5" fill="#9a55d4"/>
+            <rect x="21" y="15" width="5" height="5" fill="#e8c020"/><rect x="11" y="5" width="5" height="5" fill="#e0453a"/>
+            <rect x="16" y="5" width="5" height="5" fill="#e0453a"/><rect x="16" y="10" width="5" height="5" fill="#e0453a"/></g>
+        </svg></span>
+        <span class="gt-name">Blocks</span>
+      </button>
+      <button type="button" class="game-tab" data-game="golf">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="5" fill="#3f9149"/>
+          <path d="M2 10 12 2h7L2 18zM2 26 26 2h4v3L5 30H2z" fill="#4aa257"/>
+          <rect x="2" y="2" width="28" height="28" rx="5" fill="none" stroke="#7a4e2c" stroke-width="2.4"/>
+          <ellipse cx="21" cy="22" rx="3.6" ry="2.2" fill="#0f1210"/>
+          <path d="M21 22V7" stroke="#f4f1e8" stroke-width="1.3"/><path d="M21 7l7 2.5-7 2.5z" fill="#e0453a"/>
+          <circle cx="9" cy="23" r="2.6" fill="#fff" stroke="#1b1d24" stroke-width=".9"/>
+        </svg></span>
+        <span class="gt-name">Mini Golf</span>
+      </button>
+      <button type="button" class="game-tab" data-game="curling">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="4" fill="#eef5fa"/>
+          <circle cx="16" cy="16" r="12" fill="#2a6fc9"/><circle cx="16" cy="16" r="8" fill="#fff"/><circle cx="16" cy="16" r="4.4" fill="#d0393b"/><circle cx="16" cy="16" r="1.4" fill="#fff"/>
+          <circle cx="21.5" cy="12" r="4.6" fill="#8d9099" stroke="#1b1d24" stroke-width="1"/><circle cx="21.5" cy="12" r="3" fill="#e8b020"/>
+          <rect x="19.6" y="11.2" width="3.8" height="1.6" rx=".8" fill="#1b1d24"/>
+        </svg></span>
+        <span class="gt-name">Curling</span>
+      </button>
+      <button type="button" class="game-tab" data-game="blobs">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <defs><radialGradient id="blA" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffb3ad"/><stop offset="1" stop-color="#e0453a"/></radialGradient>
+            <radialGradient id="blB" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#a9d2ff"/><stop offset="1" stop-color="#2f7fd6"/></radialGradient></defs>
+          <rect x="2" y="2" width="28" height="28" rx="5" fill="#082a33"/>
+          <g fill="#5ef2d0"><circle cx="7" cy="7" r="1.3"/><circle cx="26" cy="25" r="1.3"/><circle cx="25" cy="8" r="1.1" fill="#f6d45a"/><circle cx="6" cy="26" r="1.1" fill="#ff8fd8"/></g>
+          <path d="M13 9c5-1 9 3 8.5 8s-5 8-10 7-7.5-5-6.5-9.5S9 10 13 9z" fill="url(#blA)" stroke="#1b1d24" stroke-width="1.1"/>
+          <circle cx="23.5" cy="17.5" r="3.6" fill="url(#blB)" stroke="#1b1d24" stroke-width="1"/>
+          <circle cx="15.5" cy="14" r="1.6" fill="#fff"/><circle cx="16.1" cy="14.2" r=".8" fill="#1b1d24"/>
+        </svg></span>
+        <span class="gt-name">Blob Arena</span>
+      </button>
+      <p class="gp-label">Racing</p>
       <button type="button" class="game-tab" data-game="race">
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 9h18a4 4 0 0 1 0 14H7A4 4 0 0 1 7 9z" fill="none" stroke="#1b1d24" stroke-width="8"/><path d="M7 9h18a4 4 0 0 1 0 14H7A4 4 0 0 1 7 9z" fill="none" stroke="#5a5f6b" stroke-width="5.4"/><rect x="13" y="6" width="6" height="6" rx="1.4" fill="#2f7fd6" stroke="#1b1d24" stroke-width="1.1"/></svg></span>
         <span class="gt-name">Race</span>
@@ -124,14 +456,19 @@
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="2" y="2" width="28" height="28" rx="4" fill="#0c1120" stroke="#1b1d24" stroke-width="1"/><path d="M6 24h10V12h9" fill="none" stroke="#4fc3f7" stroke-width="3.4"/><path d="M26 26V19h-7V7H8" fill="none" stroke="#f07a1f" stroke-width="3.4"/><circle cx="25" cy="12" r="2.6" fill="#fff"/><circle cx="8" cy="7" r="2.6" fill="#fff"/></svg></span>
         <span class="gt-name">Trails</span>
       </button>
-      <button type="button" class="game-tab" data-game="pool">
-        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="7" width="26" height="18" rx="3" fill="#23875a" stroke="#6a4326" stroke-width="2.6"/><g stroke="#1b1d24" stroke-width="1"><circle cx="11" cy="16" r="3.2" fill="#fff"/><circle cx="19" cy="13.4" r="3.2" fill="#f2c318"/><circle cx="20.6" cy="19.4" r="3.2" fill="#d8402f"/></g></svg></span>
-        <span class="gt-name">Pool</span>
+      <button type="button" class="game-tab" data-game="hill">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="2" width="28" height="28" rx="3" fill="#9ccbe8"/>
+          <path d="M2 24c5-1 7-9 13-9s9 7 15 5v10H2z" fill="#6b8f3c" stroke="#4e6b2a" stroke-width="1.4"/>
+          <g stroke="#2a2318" stroke-width="1">
+            <rect x="8" y="14" width="11" height="5" rx="2" fill="#d8443c" transform="rotate(-18 13 16)"/>
+            <circle cx="9.4" cy="19.6" r="2.4" fill="#23262e"/><circle cx="17" cy="16.4" r="2.4" fill="#23262e"/></g>
+          <path d="M26 13v-7" stroke="#2a2318" stroke-width="1.6"/>
+          <path d="M26 6h5v4h-5z" fill="#fbf8f0" stroke="#2a2318" stroke-width="1"/>
+        </svg></span>
+        <span class="gt-name">Hill Climb</span>
       </button>
-      <button type="button" class="game-tab" data-game="carrom">
-        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="3" y="3" width="26" height="26" rx="3" fill="#e8cf9e" stroke="#5a3a22" stroke-width="2.6"/><g fill="#17181c"><circle cx="7" cy="7" r="2"/><circle cx="25" cy="7" r="2"/><circle cx="7" cy="25" r="2"/><circle cx="25" cy="25" r="2"/></g><g stroke="#1b1d24" stroke-width="1"><circle cx="16" cy="14" r="3" fill="#d8402f"/><circle cx="12" cy="19" r="3" fill="#f6efdd"/><circle cx="20" cy="19" r="3" fill="#2c2c32"/></g></svg></span>
-        <span class="gt-name">Carrom</span>
-      </button>
+      <p class="gp-label">Party</p>
       <button type="button" class="game-tab" data-game="draw">
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="4" y="5" width="20" height="22" rx="2" fill="#fffdf7" stroke="#1b1d24" stroke-width="1.3"/><path d="M8 20c3-7 5 2 7-4s3-3 5-5" fill="none" stroke="#2f6fd0" stroke-width="2" stroke-linecap="round"/><path d="m18 22 9-11 3 2.4-9 11-4 1.4z" fill="#f2c318" stroke="#1b1d24" stroke-width="1.2" stroke-linejoin="round"/></svg></span>
         <span class="gt-name">Draw</span>
@@ -147,6 +484,38 @@
       <button type="button" class="game-tab" data-game="hangman">
         <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 28h14M9 28V4h12v4"/><circle cx="21" cy="11" r="3" fill="#fbf7ec"/><path d="M21 14v7m0-5-3 3m3-3 3 3"/></g></svg></span>
         <span class="gt-name">Hangman</span>
+      </button>
+      <button type="button" class="game-tab" data-game="bingo">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="9" width="20" height="21" rx="2.4" fill="#fbf8f0" stroke="#2a2318" stroke-width="1.2"/>
+          <g stroke="#c9bfa6" stroke-width=".9"><path d="M8.6 9v21M15.3 9v21M2 16h20M2 23h20"/></g>
+          <g fill="#d8443c" opacity=".85"><circle cx="5.3" cy="12.5" r="2.2"/><circle cx="12" cy="19.5" r="2.2"/><circle cx="18.6" cy="26.5" r="2.2"/></g>
+          <circle cx="24" cy="8" r="7" fill="#e8b020" stroke="#2a2318" stroke-width="1.2"/>
+          <text x="24" y="12" text-anchor="middle" font-size="9" font-weight="800" fill="#2a2318">7</text>
+        </svg></span>
+        <span class="gt-name">Bingo</span>
+      </button>
+      <button type="button" class="game-tab" data-game="typing">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <rect x="2" y="9" width="28" height="16" rx="2.6" fill="#e9e4d8" stroke="#2a2318" stroke-width="1.2"/>
+          <g fill="#fbf8f0" stroke="#2a2318" stroke-width=".7">
+            <rect x="5" y="12" width="3.4" height="3" rx=".6"/><rect x="9.6" y="12" width="3.4" height="3" rx=".6"/><rect x="14.2" y="12" width="3.4" height="3" rx=".6"/>
+            <rect x="18.8" y="12" width="3.4" height="3" rx=".6"/><rect x="23.4" y="12" width="3.4" height="3" rx=".6"/>
+            <rect x="7" y="16.4" width="3.4" height="3" rx=".6"/><rect x="11.6" y="16.4" width="3.4" height="3" rx=".6"/><rect x="16.2" y="16.4" width="3.4" height="3" rx=".6"/>
+            <rect x="20.8" y="16.4" width="3.4" height="3" rx=".6"/><rect x="9" y="20.6" width="14" height="2.6" rx=".6"/></g>
+          <path d="M4 5h9" stroke="#3aa655" stroke-width="2.4" stroke-linecap="round"/><path d="M15 5h6" stroke="#9aa0aa" stroke-width="2.4" stroke-linecap="round"/>
+        </svg></span>
+        <span class="gt-name">Typing</span>
+      </button>
+      <button type="button" class="game-tab" data-game="oddone">
+        <span class="gt-ico" aria-hidden="true"><svg viewBox="0 0 32 32">
+          <g stroke="#2a2318" stroke-width="1">
+            <circle cx="7" cy="12" r="3.6" fill="#3aa655"/><path d="M1.5 25a5.5 5.5 0 0 1 11 0z" fill="#3aa655"/>
+            <circle cx="25" cy="12" r="3.6" fill="#3aa655"/><path d="M19.5 25a5.5 5.5 0 0 1 11 0z" fill="#3aa655"/>
+            <circle cx="16" cy="10" r="3.9" fill="#e0453a"/><path d="M10 25a6 6 0 0 1 12 0z" fill="#e0453a"/></g>
+          <text x="16" y="5.2" text-anchor="middle" font-size="7" font-weight="900" fill="currentColor">?</text>
+        </svg></span>
+        <span class="gt-name">Odd One Out</span>
       </button>
     </div>
 

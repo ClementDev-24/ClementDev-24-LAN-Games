@@ -96,4 +96,49 @@ const QUIZ = [
   ['How many degrees are in a right angle?', '90', '45', '180', '60']
 ];
 
-module.exports = { DRAW, SPELL, QUIZ };
+/* Sentences for the typing race: plain ASCII, no doubled spaces. */
+const TYPE = [
+  'The quick brown fox jumps over the lazy dog near the river bank.',
+  'Pack my box with five dozen liquor jugs before the train leaves.',
+  'A journey of a thousand miles begins with a single step forward.',
+  'Bright stars filled the night sky as the campfire slowly burned out.',
+  'Every morning she walked the dog around the lake before work.',
+  'The library was quiet except for the sound of turning pages.',
+  'Fresh bread from the corner bakery smells best on a cold day.',
+  'He fixed the old bicycle with a wrench, some oil and patience.',
+  'Our team shipped the new release just before the long weekend.',
+  'Two cups of coffee and a clear plan make any Monday easier.',
+  'The museum opened a new wing full of ancient maps and globes.',
+  'Rain tapped gently on the window while the kettle started to boil.',
+  'Please remember to save your work and back it up every evening.',
+  'A curious cat climbed the bookshelf and knocked over a vase.',
+  'The mountain trail was steep, but the view from the top was worth it.',
+  'Good code is read far more often than it is written, so keep it clear.',
+  'She solved the puzzle in record time and asked for a harder one.',
+  'The orchestra tuned their instruments as the audience took their seats.',
+  'Bring a jacket, because the weather by the sea can change quickly.',
+  'Small daily habits add up to big changes over the course of a year.',
+  'The pilot announced that we would land twenty minutes ahead of time.',
+  'Fourteen yellow kites danced above the park on a windy afternoon.',
+  'Never trust a spreadsheet that nobody has checked twice.',
+  'The garden was full of tomatoes, beans and far too many courgettes.',
+  'Quiet focus beats frantic multitasking almost every single time.'
+];
+
+/* For odd one out: a category and words that clearly belong to it. */
+const ODD = [
+  ['Fruit', 'apple banana mango cherry pineapple grape lemon strawberry peach watermelon'],
+  ['Animal', 'elephant giraffe penguin kangaroo octopus tiger dolphin owl camel zebra'],
+  ['Job', 'doctor pilot teacher chef firefighter plumber farmer dentist artist lawyer'],
+  ['Sport', 'tennis football cricket swimming boxing golf basketball skiing cycling rugby'],
+  ['Place', 'airport hospital library beach museum stadium supermarket castle desert jungle'],
+  ['Kitchen thing', 'kettle toaster spoon fridge oven blender frying-pan teapot whisk colander'],
+  ['Instrument', 'guitar piano violin drums trumpet flute harp saxophone cello accordion'],
+  ['Vehicle', 'bicycle helicopter submarine tractor scooter ambulance canoe rocket tram motorbike'],
+  ['Weather', 'thunder rainbow snow fog hail drizzle hurricane sunshine frost breeze'],
+  ['Clothing', 'jacket scarf sandals pyjamas tie raincoat gloves hoodie boots apron'],
+  ['Food', 'pizza sushi pancake burger curry noodles taco sandwich omelette lasagne'],
+  ['In the office', 'stapler printer whiteboard laptop calendar coffee-mug keyboard deadline meeting badge']
+].map(([cat, words]) => ({ cat, words: words.split(/\s+/).map((w) => w.replace(/-/g, ' ')) }));
+
+module.exports = { DRAW, SPELL, QUIZ, TYPE, ODD };

@@ -163,8 +163,11 @@
       if (st.hand && st.hand.length > prev.hand && prev.hand !== 0) Sfx.play('draw');
       prev.hand = st.hand ? st.hand.length : 0;
     } else {
-      if (st.dice != null && st.dice !== prev.dice) Sfx.play('dice');
-      prev.dice = st.dice;
+      // a roll counter where the game has one; dice that arrive as a list are
+      // compared by value, since every state brings a fresh array
+      var dice = st.rollNo != null ? st.rollNo : Array.isArray(st.dice) ? st.dice.join() : st.dice;
+      if (dice != null && dice !== '' && dice !== prev.dice) Sfx.play('dice');
+      prev.dice = dice;
     }
 
     // the newest log line tells us what actually happened

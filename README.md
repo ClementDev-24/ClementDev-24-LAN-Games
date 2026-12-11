@@ -1,8 +1,9 @@
 # Archon Gaming
 
 Self-hosted multiplayer game server with accounts: **Chess, UNO, Ludo, Snakes & Ladders, Monopoly**,
-eight arcade games (**Snake Arena, Tank Battle, Circuit Race, Bike Race, Drag Race, Trail Bikes, Pocket Pool, Carrom**) and four
-party games (**Draw & Guess, Quiz, Anagram Race, Hangman**).
+eight arcade games (**Snake Arena, Tank Battle, Circuit Race, Bike Race, Drag Race, Trail Bikes, Pocket Pool, Carrom**), four
+party games (**Draw & Guess, Quiz, Anagram Race, Hangman**), and thirty more board, card, dice, arena
+and party games listed under [Games](#games).
 Games run in parallel, anyone can watch, everyone online is visible to everyone else with a live
 status, and any two people can chat directly from the home page. Results are stored in
 PostgreSQL.
@@ -94,6 +95,40 @@ The schema is created and migrated automatically at boot. Open <http://localhost
 | **Quiz** | 2–12 | Ten questions, 15 seconds each, everyone answers at once |
 | **Anagram Race** | 2–10 | Eight scrambled words; first to solve each scores most |
 | **Hangman** | 2–8 | Take turns guessing letters; five words, six wrong guesses each |
+| **Draughts** | 2 | English rules: taking is compulsory, chains must continue, the far row crowns |
+| **Reversi** | 2 | Trap a run and flip it; no legal move skips your turn, the most discs wins |
+| **Connect Four** | 2 | Seven columns, four in a line |
+| **Dots & Boxes** | 2–4 | Six by six boxes; closing one scores and you go again |
+| **Mancala** | 2 | Six pits a side; land in your store to go again, land in an empty pit of yours to capture |
+| **Nine Men's Morris** | 2 | Place nine, then slide; a mill takes one of theirs, two men left loses |
+| **Battleship** | 2 | Five ships hidden on a ten by ten sea; a hit fires again |
+| **Dice Royale** | 2–6 | Five dice, three rolls, thirteen boxes, a 35 bonus for 63 up top |
+| **Hearts** | 3–4 | Trick-taking: hearts 1, the queen of spades 13, shooting the moon gives everyone else 26 |
+| **Bluff** | 3–6 | Face-down cards and a claimed rank; call a liar and someone picks the pile up |
+| **Memory Pairs** | 2–6 | Eighteen pairs face down; a match scores and you go again |
+| **Air Hockey** | 2 | Real time. Mallets stay in their own half; first to seven |
+| **Car Football** | 2–6 | Real time, red against blue. Drive the ball in; space boosts |
+| **Sumo Push** | 2–6 | Real time. Shove the rest off a shrinking platform; first to three rounds |
+| **Paddle Battle** | 2–4 | Real time pong, one side each. Five lives; the paddles shrink as it goes on |
+| **Space Dogfight** | 2–6 | Real time. Thrust, turn, shoot, and mind the rocks; first to seven kills |
+| **Bomb Arena** | 2–4 | Real time. Blow up crates for pick-ups; last one alive takes the round |
+| **Paint Splat** | 2–6 | Real time. Ninety seconds to cover the most floor in your colour |
+| **Hill Climb** | 2–6 | Real time. A side-on scramble to a flag at 1800 m; land on your wheels |
+| **Bingo** | 2–12 | Numbers called on a clock; lines score ten, a full card fifty and ends it |
+| **Crazy Eights** | 2–6 | Match suit or rank; eights are wild and name the suit. Go out to score the others' cards; first to 100 |
+| **Spades** | 4 | Partners opposite, spades trump. Bid tricks; nil is ±100, every tenth bag −100; first pair to 300 |
+| **Texas Hold'em** | 2–8 | No limit, 1000 chips each, blinds double every ten hands. Side pots; a short all-in does not reopen raising |
+| **Gomoku** | 2 | Fifteen by fifteen; five or more in a line wins |
+| **Backgammon** | 2 | Both dice must be used if they can be, the larger if only one fits. Gammon 2, backgammon 3 |
+| **Liar's Dice** | 2–6 | Five hidden dice each, ones wild. Raise the bid or call it; whoever is wrong loses a die |
+| **Farkle** | 2–6 | Keep scoring dice and bank or roll on; nothing to keep loses the turn. First to 5000 sets the finish |
+| **Typing Race** | 2–10 | Real time. Five sentences typed at once; only the correct part counts |
+| **Odd One Out** | 3–10 | Everyone knows the word but one. A clue each, then a vote; caught, they can still guess the word |
+| **Falling Blocks** | 2–4 | Real time. Your own well, the same pieces; clearing several rows sends rubbish across. First to two rounds |
+| **Mini Golf** | 2–8 | Everyone plays the same hole at once: drag back and let go. Six holes with water (one stroke and replay), sand, slopes and bumpers; fewest strokes wins |
+| **Curling** | 2–4 | Two teams, three ends of four stones a team. Place the broom, pick a turn and a weight, then hold space to sweep. Stones nearer the button than any of theirs score |
+| **Blob Arena** | 2–8 | Real time, three minutes. Eat food and anything a fifth smaller than you; dash costs mass; mines burst big blobs. Heaviest at the bell wins |
+| **Go** | 2 | Nine by nine, area scoring, 6.5 komi to white. No suicide, no repeated positions; two passes end it |
 
 Chess lives on its own board page. All the others share a generic *table* page — pick a game on
 the home page, open a table, and share the `#CODE` link. Anyone joining a table that has already
@@ -382,13 +417,13 @@ out on every other device.
 
 ## Arcade and party games
 
-The eight newer games run on the same table manager as the board games, through three optional
-hooks on an engine (`tables.js` documents them at the top):
+Everything except chess runs on the same table manager — thirty-six games at the last count —
+through four optional hooks on an engine (`tables.js` documents them at the top):
 
 | Hook | Used by | What it does |
 | --- | --- | --- |
-| `tickMs` + `tick(state, now)` | snake, tanks, race, bike, drag, trails, draw, quiz, anagram | The table runs a clock while the game is live. `tick` returns `'state'` to send every seat its full view, `'frame'` to send only the moving part (`engine.frame`), or nothing. |
-| `input(state, seat, data)` | snake, tanks, race, bike, drag, trails, draw | High-rate input (steering, pen strokes) on the `table:input` event. Nothing is broadcast back; it can return `{ relay }` to pass data straight to the other screens. |
+| `tickMs` + `tick(state, now)` | snake, tanks, race, bike, drag, trails, draw, quiz, anagram, memory, air, football, sumo, paddle, dogfight, bomb, splat, hill, bingo | The table runs a clock while the game is live. `tick` returns `'state'` to send every seat its full view, `'frame'` to send only the moving part (`engine.frame`), or nothing. |
+| `input(state, seat, data)` | snake, tanks, race, bike, drag, trails, draw, air, football, sumo, paddle, dogfight, bomb, splat, hill | High-rate input (steering, pen strokes) on the `table:input` event. Nothing is broadcast back; it can return `{ relay }` to pass data straight to the other screens. |
 | `sync(state)` | draw | Sent to a screen as it opens the table, so a late arrival gets the picture so far. |
 | `options(raw)` | race, bike | Vets what the host chose when opening the table (the circuit) and the result is handed to `create(seats, options)`. |
 
@@ -397,9 +432,18 @@ hooks on an engine (`tables.js` documents them at the top):
   shot is played out on the server in one go and the recorded ball paths are sent for every
   screen to replay.
 - **Hidden information stays on the server.** The word being drawn, quiz answers and anagram
-  solutions are only put in a seat's view once that seat is allowed to see them.
+  solutions are only put in a seat's view once that seat is allowed to see them. The same goes
+  for hold'em hole cards and liar's dice cups (shown only at a showdown or a call), and for the
+  odd-one-out word, which neither the odd one out nor anyone watching receives before the reveal.
 - **Words and questions** are plain lists in `games/words.js`. Add to them freely.
-- **Screens** for these games are in `public/arcade.js` and `public/arcade.css`. `table.js` hands
+- **Screens** live in six files: `public/arcade.js` (the first batch, plus the shared kit),
+  `public/arcade-board.js` (draughts through memory pairs), `public/arcade-action.js` (the
+  arenas and bingo), `public/arcade-tabletop.js` (crazy eights through farkle),
+  `public/arcade-live.js` (typing race, odd one out, falling blocks) and
+  `public/arcade-sport.js` (mini golf, curling, blob arena, Go), with `public/arcade.css`
+  for all of them. The `arcade-sport.js` screens paint their static layers (turf, ice, wood)
+  once into offscreen canvases and stop decorative motion under reduced motion. All but the first register themselves
+  with `Arcade.add(id, screen)` and are built from `Arcade.kit`. `table.js` hands
   the stage over whenever `Arcade.has(game)`. A screen is built once and updated in place, so a
   text box keeps what is being typed while scores change around it. There is no 3D view for
   these games.
@@ -407,6 +451,11 @@ hooks on an engine (`tables.js` documents them at the top):
 - **Circuits** are in `games/tracks.js`: a list of control points, a tarmac width and a lap count
   each. Add one there and add an `<option>` to `#trackPick` in `public/index.html`. Circuit Race
   and Bike Race are one engine (`games/race.js`) built twice with different handling numbers.
+- **Shared parts:** `games/physics.js` holds the discs-in-a-box collisions behind air hockey,
+  car football, sumo and the dogfight; `games/cards.js` is a plain 52-card pack for hearts and
+  bluff; `games/common.js` has colours, standings and the rest.
+- **Team games** (car football, curling) say so themselves: the engine's `status` sets `tied`, so a
+  winning pair sharing first place is a win rather than a draw.
 - **Limits worth knowing:** tanks do not collide with each other; circuits have no walls, only
   grass that slows you; a game in
   progress is lost if the server restarts (true of every table game); nobody can join a party
@@ -415,7 +464,11 @@ hooks on an engine (`tables.js` documents them at the top):
 To add a game: write `games/<id>.js` exporting `id`, `name`, `minPlayers`, `maxPlayers`, `create`,
 `act`, `view`, `status` (plus any hooks above), register it in `ENGINES` in `tables.js` and in
 `SCORE_GAMES` in `db.js`, add a tab in `public/index.html` and a blurb in `public/social.js`, and
-add a renderer to `G` in `public/arcade.js`.
+add a renderer — `Arcade.add('<id>', { build, update, draw, key, banner, note })` in
+`public/arcade-board.js`, `public/arcade-action.js`, `public/arcade-tabletop.js`,
+`public/arcade-live.js` or `public/arcade-sport.js` (include a new file in `public/table.html`),
+or straight into `G` in `arcade.js`. Rules worth pinning down go in
+`test/rules.test.js`.
 
 ## Scoreboard
 

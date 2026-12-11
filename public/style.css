@@ -333,6 +333,13 @@ select:focus { outline: 3px solid var(--accent); outline-offset: 1px; }
   display: grid; grid-template-columns: repeat(auto-fill, minmax(4.6rem, 1fr));
   gap: .4rem; margin: 0 0 1.1rem;
 }
+/* With thirty-odd games the picker needs sections to be readable. */
+.gp-label {
+  grid-column: 1 / -1; margin: .5rem 0 0;
+  font-family: var(--face-display); font-size: .78rem; font-weight: 800;
+  letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+}
+.gp-label:first-child { margin-top: 0; }
 .game-tab {
   display: flex; flex-direction: column; align-items: center; gap: .34rem;
   padding: .5rem .2rem .42rem;

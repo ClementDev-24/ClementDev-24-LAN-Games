@@ -37,7 +37,41 @@ const ENGINES = {
   draw: require('./games/draw.js'),
   quiz: require('./games/quiz.js'),
   anagram: require('./games/anagram.js'),
-  hangman: require('./games/hangman.js')
+  hangman: require('./games/hangman.js'),
+  checkers: require('./games/checkers.js'),
+  reversi: require('./games/reversi.js'),
+  connect4: require('./games/connect4.js'),
+  dots: require('./games/dots.js'),
+  mancala: require('./games/mancala.js'),
+  morris: require('./games/morris.js'),
+  battleship: require('./games/battleship.js'),
+  yahtzee: require('./games/yahtzee.js'),
+  hearts: require('./games/hearts.js'),
+  bluff: require('./games/bluff.js'),
+  memory: require('./games/memory.js'),
+  air: require('./games/air.js'),
+  football: require('./games/football.js'),
+  sumo: require('./games/sumo.js'),
+  paddle: require('./games/paddle.js'),
+  dogfight: require('./games/dogfight.js'),
+  bomb: require('./games/bomb.js'),
+  splat: require('./games/splat.js'),
+  hill: require('./games/hill.js'),
+  bingo: require('./games/bingo.js'),
+  crazy8: require('./games/crazy8.js'),
+  spades: require('./games/spades.js'),
+  holdem: require('./games/holdem.js'),
+  gomoku: require('./games/gomoku.js'),
+  backgammon: require('./games/backgammon.js'),
+  liars: require('./games/liars.js'),
+  farkle: require('./games/farkle.js'),
+  typing: require('./games/typing.js'),
+  oddone: require('./games/oddone.js'),
+  blocks: require('./games/blocks.js'),
+  golf: require('./games/golf.js'),
+  curling: require('./games/curling.js'),
+  blobs: require('./games/blobs.js'),
+  go: require('./games/go.js')
 };
 
 const clean = (s, max) => {
@@ -230,9 +264,12 @@ async function finishTable(table, override) {
   table.result = st;
   table.again = null;
 
-  // Two players level on points at the top is a draw: nobody is credited with the win.
+  // Two players level on points at the top is a draw: nobody is credited with
+  // the win. A team game says so itself — a winning pair shares first place
+  // without that being a draw.
   const [first, second] = st.standings;
-  const tied = !!(first && second && first.place != null && first.place === second.place);
+  const shared = !!(first && second && first.place != null && first.place === second.place);
+  const tied = st.tied === undefined ? shared : !!st.tied;
   const winner = tied ? null : first;
   st.tied = tied;
   say(table, st.text || (tied ? 'It is a draw.' : winner ? `${winner.name} wins!` : 'Game over.'));

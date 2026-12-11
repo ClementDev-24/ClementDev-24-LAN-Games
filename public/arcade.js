@@ -58,15 +58,26 @@
     var s = Math.max(0, Math.round(ms / 1000));
     return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2);
   }
+  /** Text sized to the canvas, but never wider than it: "3" fills the screen,
+      "Round over" shrinks until it fits. */
+  function fitFont(g, str, size, max, weight) {
+    var px = size;
+    for (var n = 0; n < 24; n++) {
+      g.font = weight + ' ' + Math.round(px) + 'px system-ui, sans-serif';
+      if (g.measureText(str).width <= max || px < 11) break;
+      px *= 0.9;
+    }
+    return px;
+  }
   function bigText(g, w, h, str, sub) {
     g.save();
     g.fillStyle = 'rgba(10,12,18,.45)'; g.fillRect(0, 0, w, h);
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = '800 ' + Math.round(h / 4.5) + 'px system-ui, sans-serif';
+    fitFont(g, str, h / 4.5, w * 0.86, 800);
     g.lineWidth = 8; g.strokeStyle = INK; g.strokeText(str, w / 2, h / 2);
     g.fillStyle = '#fff'; g.fillText(str, w / 2, h / 2);
     if (sub) {
-      g.font = '700 ' + Math.round(h / 20) + 'px system-ui, sans-serif';
+      fitFont(g, sub, h / 20, w * 0.9, 700);
       g.lineWidth = 5; g.strokeText(sub, w / 2, h * 0.7); g.fillText(sub, w / 2, h * 0.7);
     }
     g.restore();
@@ -1353,6 +1364,20 @@
 
   window.Arcade = {
     has: function (game) { return !!G[game]; },
+
+    /** Register a screen from another file. See arcade-board.js. */
+    add: function (id, screen) { G[id] = screen; },
+
+    /* The same building blocks the screens above are made of, so a screen in
+       another file looks and behaves like one in this one. */
+    kit: {
+      el: el, on: on, text: text, show: show, canvas: canvas, pointIn: pointIn,
+      clamp: clamp, lerp: lerp, lerpAngle: lerpAngle, INK: INK,
+      bigText: bigText, roundRect: roundRect, clock: clock, secondsLeft: secondsLeft,
+      pad: pad, DPAD: DPAD, pushFrame: pushFrame, blend: blend,
+      timerBar: timerBar, runBar: runBar, tiles: tiles, wordForm: wordForm,
+      now: function () { return cur; }
+    },
 
     /** Show the game. Called on every full state; rebuilds only when it has to. */
     render: function (ctx) {

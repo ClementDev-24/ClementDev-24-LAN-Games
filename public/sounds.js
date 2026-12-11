@@ -139,6 +139,19 @@ var Sfx = (function () {
       tone({ freq: 1174, type: 'square', duration: 0.16, gain: 0.22, delay: 0.11 });
     },
 
+    // --- sport and arena games ---
+    putt:  function () { tone({ freq: 1250, type: 'sine', duration: 0.05, gain: 0.2 }); noise({ freq: 2600, duration: 0.04, gain: 0.08, filter: 'highpass' }); },
+    cup:   function () {
+      [1180, 980, 1320].forEach(function (f, i) { tone({ freq: f, type: 'triangle', duration: 0.07, gain: 0.16, delay: i * 0.07 }); });
+      tone({ freq: 220, slideTo: 140, type: 'sine', duration: 0.18, gain: 0.2, delay: 0.2 });
+    },
+    splash: function () { noise({ freq: 700, duration: 0.35, gain: 0.26, q: 0.7 }); noise({ freq: 2400, duration: 0.2, gain: 0.1, delay: 0.05, filter: 'highpass' }); },
+    bump:  function () { tone({ freq: 520, slideTo: 760, type: 'square', duration: 0.07, gain: 0.12 }); },
+    clack: function () { noise({ freq: 1400, duration: 0.07, gain: 0.32, q: 3 }); tone({ freq: 180, type: 'sine', duration: 0.08, gain: 0.2 }); },
+    gulp:  function () { tone({ freq: 420, slideTo: 120, type: 'sine', duration: 0.22, gain: 0.26 }); },
+    pop:   function () { tone({ freq: 300, slideTo: 900, type: 'sine', duration: 0.09, gain: 0.2 }); },
+    stone: function () { noise({ freq: 3200, duration: 0.035, gain: 0.3, q: 4 }); tone({ freq: 880, type: 'triangle', duration: 0.05, gain: 0.12 }); },
+
     // --- general ---
     turn:  function () { tone({ freq: 740, type: 'sine', duration: 0.14, gain: 0.22 }); },
     join:  function () {
